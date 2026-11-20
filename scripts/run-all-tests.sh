@@ -96,8 +96,9 @@ result E-29b "Hub certificate still valid after it"   "hub-ctg.crt: OK" \
 
 echo "--- Key protection (R9) ---"
 if git rev-parse --git-dir >/dev/null 2>&1; then
-  result E-37 "No private key is tracked by Git" "NO-KEYS-IN-GIT" \
-    "$(git ls-files | grep -qE '\.(key|p12|pem)$|(^|/)private/' && echo "KEY FOUND: $(git ls-files | grep -E '\.(key|p12|pem)$|(^|/)private/' | head -3)" || echo NO-KEYS-IN-GIT)"
+  # Fails if Git tracks a file NAMED like a key, or a file CONTAINING a private key
+  FOUND=$( { git ls-files | grep -E '\.(key|p12)$|(^|/)private/'; git grep -lE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----'; } 2>/dev/null | sort -u | head -3)
+  result E-37 "No private key is tracked by Git" "NO-KEYS-IN-GIT" "${FOUND:+KEY FOUND: $FOUND}${FOUND:-NO-KEYS-IN-GIT}"
 else
   echo "SKIP  E-37  (this folder is not a Git repository)"
 fi

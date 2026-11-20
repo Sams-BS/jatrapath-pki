@@ -1,0 +1,6 @@
+action: revoke
+target: certs/hubs/hub-raj.crt
+reason: Rajshahi hub PC stolen (demo)
+sha256: ebb9ee3d62d149cc076f357eb4473c77abae229fe4868988c7a276afc413a1d6
+approved_by: it-officer-1
+approved_by: it-officer-2
