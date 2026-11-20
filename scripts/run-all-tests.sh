@@ -78,6 +78,13 @@ result E-22 "Cipher without forward secrecy refused"  "handshake failure" "$(tls
 result E-23 "Old CBC cipher refused"                   "handshake failure" "$(tls '-tls1_2 -cipher ECDHE-ECDSA-AES128-SHA')"
 result E-24 "Strong TLS 1.2 still works"               "Verify return code: 0" "$(tls '-tls1_2 -cipher ECDHE-ECDSA-AES128-GCM-SHA256 -CAfile /lab/root.crt')"
 
+echo "--- Issuance control and AI-driven threat (R4, R13) ---"
+result E-27 "Issuance with one approver: refused"     "REFUSED: needs 2 different approvers" "$(./scripts/ca-request.sh approvals/REQ-001-one-approver.txt 2>&1)"
+result E-28 "Out-of-policy name: refused"             "REFUSED: name .* not allowed"          "$(./scripts/ca-request.sh approvals/REQ-002-out-of-policy.txt 2>&1)"
+result E-29 "Urgent unverified revoke (AI call): refused" "ALERT: refused CA request"      "$(./scripts/ca-request.sh approvals/REQ-003-urgent-call.txt 2>&1)"
+result E-29b "Hub certificate still valid after it"   "hub-ctg.crt: OK" \
+  "$(openssl verify -purpose sslclient -CAfile ca/root/root.crt -untrusted ca/issuing/issuing.crt certs/hubs/hub-ctg.crt 2>&1)"
+
 if [ "$1" = "--scan" ]; then
   echo "--- TLS scan (R5) ---"
   NET=$(docker network ls --format '{{.Name}}' | grep labnet | head -1)
