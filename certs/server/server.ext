@@ -1,0 +1,6 @@
+basicConstraints=critical,CA:false
+keyUsage=critical,digitalSignature
+extendedKeyUsage=serverAuth
+subjectAltName=DNS:portal.jatrapath.test,DNS:merchant.jatrapath.test,DNS:upload.jatrapath.test
+subjectKeyIdentifier=hash
+authorityKeyIdentifier=keyid:always
