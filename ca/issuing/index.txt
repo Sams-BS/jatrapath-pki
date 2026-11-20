@@ -1,3 +1,5 @@
 V	250401000000Z		2D222B282C4506476D42ED1E2D29C357	unknown	/C=BD/O=Jatrapath Courier Ltd (Lab)/OU=Old-Test-Hub/CN=hub-old.jatrapath.test
 R	271120093028Z	261120093104Z,keyCompromise	2D222B282C4506476D42ED1E2D29C358	unknown	/C=BD/O=Jatrapath Courier Ltd (Lab)/OU=Khulna-Hub/CN=hub-khl.jatrapath.test
 V	261210093036Z		2D222B282C4506476D42ED1E2D29C359	unknown	/C=BD/O=Jatrapath Courier Ltd (Lab)/OU=Sylhet-Hub/CN=hub-syl.jatrapath.test
+V	281119095812Z		2D222B282C4506476D42ED1E2D29C35A	unknown	/C=BD/O=Jatrapath Courier Ltd (Lab)/OU=Finance/CN=fo-rahim (Finance Officer)
+R	281119095920Z	261120102201Z,keyCompromise	2D222B282C4506476D42ED1E2D29C35B	unknown	/C=BD/O=Jatrapath Courier Ltd (Lab)/OU=Finance/CN=fo-karim (Finance Officer)
