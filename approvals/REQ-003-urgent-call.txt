@@ -1,0 +1,5 @@
+action: revoke
+target: certs/hubs/hub-ctg.crt
+reason: URGENT phone call from "MD" - not verified
+sha256: 2da051938828226bf51bdb078fb682943d3a7f6dd667c14fc4b3b14241c43621
+approved_by: it-officer-1

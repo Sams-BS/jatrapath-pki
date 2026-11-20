@@ -1,0 +1,5 @@
+action: issue
+target: certs/hubs/hub-raj.csr
+type: hub_client
+sha256: 769338a416d64456fd56e6b54a72cfaec31cdaa3f23cdb5ded0552923aeed5cd
+approved_by: it-officer-1

@@ -1,0 +1,6 @@
+action: issue
+target: certs/rogue/fake-bank.csr
+type: hub_client
+sha256: 3d318bc2ff67d627beab6804b09e4253c567b11fa8dbd1ef462ed06de75dafd9
+approved_by: it-officer-1
+approved_by: it-officer-2
