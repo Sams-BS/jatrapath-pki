@@ -36,6 +36,9 @@ result E-06 "Untrusted chain is refused"               "unable to get local issu
 result E-26 "Hostname mismatch is refused"             "subject name|does not match|no alternative" \
   "$(run 'curl -sS --cacert /lab/root.crt --connect-to wrong.jatrapath.test:443:portal.jatrapath.test:443 https://wrong.jatrapath.test')"
 
+result E-33 "Hub (client) cert refused as a server cert" "unsuitable certificate purpose" \
+  "$(openssl verify -purpose sslserver -CAfile ca/root/root.crt -untrusted ca/issuing/issuing.crt certs/hubs/hub-ctg.crt 2>&1)"
+
 echo "--- HTTPS portal (R5) ---"
 result E-03 "Portal page loads over HTTPS"             "Jatrapath Courier - Customer Portal" \
   "$(run 'curl -sS --cacert /lab/root.crt https://portal.jatrapath.test')"
@@ -45,6 +48,12 @@ result E-05a "HTTP redirects to HTTPS"                 "301" \
   "$(run 'curl -sI http://portal.jatrapath.test')"
 result E-05b "HSTS header is sent"                     "Strict-Transport-Security" \
   "$(run 'curl -sI --cacert /lab/root.crt https://portal.jatrapath.test')"
+if run 'which tcpdump' | grep -q tcpdump; then
+  result E-34 "Sniffer sees no readable page text in HTTPS" "ENCRYPTED" \
+    "$(run "timeout 6 tcpdump -i any -A -s0 -c 40 tcp port 443 2>/dev/null > /tmp/cap.txt & sleep 2; curl -s --cacert /lab/root.crt https://portal.jatrapath.test >/dev/null; sleep 2; if ! grep -q 'IP' /tmp/cap.txt; then echo NOTHING-CAPTURED; elif grep -q 'Track a parcel' /tmp/cap.txt; then echo READABLE; else echo ENCRYPTED; fi")"
+else
+  echo "SKIP  E-34  (rebuild the client first: docker compose build client)"
+fi
 
 echo "--- Hub uploads with mutual TLS (R6, R7) ---"
 result E-07 "Hub certificate valid for client use"     "hub-ctg.crt: OK" \
@@ -84,6 +93,14 @@ result E-28 "Out-of-policy name: refused"             "REFUSED: name .* not allo
 result E-29 "Urgent unverified revoke (AI call): refused" "ALERT: refused CA request"      "$(./scripts/ca-request.sh approvals/REQ-003-urgent-call.txt 2>&1)"
 result E-29b "Hub certificate still valid after it"   "hub-ctg.crt: OK" \
   "$(openssl verify -purpose sslclient -CAfile ca/root/root.crt -untrusted ca/issuing/issuing.crt certs/hubs/hub-ctg.crt 2>&1)"
+
+echo "--- Key protection (R9) ---"
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  result E-37 "No private key is tracked by Git" "NO-KEYS-IN-GIT" \
+    "$(git ls-files | grep -qE '\.(key|p12|pem)$|(^|/)private/' && echo "KEY FOUND: $(git ls-files | grep -E '\.(key|p12|pem)$|(^|/)private/' | head -3)" || echo NO-KEYS-IN-GIT)"
+else
+  echo "SKIP  E-37  (this folder is not a Git repository)"
+fi
 
 if [ "$1" = "--scan" ]; then
   echo "--- TLS scan (R5) ---"

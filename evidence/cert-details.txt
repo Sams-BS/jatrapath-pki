@@ -1,0 +1,213 @@
+Jatrapath lab certificates - 2026-11-20 18:15
+
+== ca/root/root.crt
+subject=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Root CA
+issuer=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Root CA
+serial=505078BBC1AF89C1D2FFA38D67197686C5D13A84
+notBefore=Nov 20 08:51:34 2026 GMT
+notAfter=Nov 17 08:51:34 2036 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (384 bit)
+  ASN1 OID: secp384r1
+  NIST CURVE: P-384
+  X509v3 Basic Constraints: critical
+  CA:TRUE, pathlen:1
+  X509v3 Key Usage: critical
+  Certificate Sign, CRL Sign
+sha256 Fingerprint=94:78:67:05:7B:04:2C:53:77:0F:E4:A4:C6:47:D6:9E:09:5F:E7:8C:29:8F:02:4E:32:DD:17:24:9D:0E:52:B8
+
+== ca/issuing/issuing.crt
+subject=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Issuing CA
+issuer=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Root CA
+serial=5954638F23C93F7FE37B905EF43118977DD9F1BB
+notBefore=Nov 20 08:53:56 2026 GMT
+notAfter=Nov 19 08:53:56 2031 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:TRUE, pathlen:0
+  X509v3 Key Usage: critical
+  Certificate Sign, CRL Sign
+sha256 Fingerprint=69:70:FA:73:D2:32:92:09:02:5E:3B:C7:A6:59:B7:14:B3:12:6F:C6:C6:3D:6C:AC:70:CC:5D:41:5A:1C:79:B8
+
+== certs/server/server.crt
+subject=C=BD, O=Jatrapath Courier Ltd (Lab), CN=portal.jatrapath.test
+issuer=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Issuing CA
+serial=6082BB6B4064E4B63106FC2AFDFA16D5DC883B8F
+notBefore=Nov 20 08:58:50 2026 GMT
+notAfter=Feb 18 08:58:50 2027 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:FALSE
+  X509v3 Key Usage: critical
+  Digital Signature
+  X509v3 Extended Key Usage: 
+  TLS Web Server Authentication
+  X509v3 Subject Alternative Name: 
+  DNS:portal.jatrapath.test, DNS:merchant.jatrapath.test, DNS:upload.jatrapath.test
+sha256 Fingerprint=BB:A2:77:82:6C:E9:C9:52:F6:36:76:C0:F1:0A:72:5E:FC:99:43:11:5D:67:BD:DC:4A:43:94:AA:E6:6F:69:27
+
+== certs/hubs/hub-ctg.crt
+subject=C=BD, O=Jatrapath Courier Ltd (Lab), OU=Chattogram Hub, CN=hub-ctg.jatrapath.test
+issuer=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Issuing CA
+serial=6082BB6B4064E4B63106FC2AFDFA16D5DC883B90
+notBefore=Nov 20 09:18:32 2026 GMT
+notAfter=Nov 20 09:18:32 2027 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:FALSE
+  X509v3 Key Usage: critical
+  Digital Signature
+  X509v3 Extended Key Usage: 
+  TLS Web Client Authentication
+sha256 Fingerprint=71:EC:98:54:CC:BE:B2:33:AD:03:20:B0:45:EE:CD:1E:4D:88:DE:CB:A4:CB:A1:A1:03:CA:56:DF:FF:E5:30:EA
+
+== certs/hubs/hub-khl.crt
+subject=C=BD, O=Jatrapath Courier Ltd (Lab), OU=Khulna-Hub, CN=hub-khl.jatrapath.test
+issuer=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Issuing CA
+serial=2D222B282C4506476D42ED1E2D29C358
+notBefore=Nov 20 09:30:28 2026 GMT
+notAfter=Nov 20 09:30:28 2027 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:FALSE
+  X509v3 Key Usage: critical
+  Digital Signature
+  X509v3 Extended Key Usage: 
+  TLS Web Client Authentication
+sha256 Fingerprint=15:B8:F1:BD:8E:C5:A1:B6:E6:F9:E8:1B:A9:F6:80:5A:D6:B4:E3:B2:AF:A3:B0:76:F7:B1:EA:67:CF:7B:34:CE
+
+== certs/hubs/hub-old.crt
+subject=C=BD, O=Jatrapath Courier Ltd (Lab), OU=Old-Test-Hub, CN=hub-old.jatrapath.test
+issuer=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Issuing CA
+serial=2D222B282C4506476D42ED1E2D29C357
+notBefore=Jan  1 00:00:00 2025 GMT
+notAfter=Apr  1 00:00:00 2025 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:FALSE
+  X509v3 Key Usage: critical
+  Digital Signature
+  X509v3 Extended Key Usage: 
+  TLS Web Client Authentication
+sha256 Fingerprint=13:F1:C4:8B:3C:17:69:27:A8:A0:87:61:3C:6D:E7:38:8C:7D:9A:43:1E:AD:4F:54:49:E0:A5:AD:0E:C1:FA:FA
+
+== certs/hubs/hub-raj.crt
+subject=C=BD, O=Jatrapath Courier Ltd (Lab), OU=Rajshahi Hub, CN=hub-raj.jatrapath.test
+issuer=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Issuing CA
+serial=2D222B282C4506476D42ED1E2D29C35C
+notBefore=Nov 20 11:03:29 2026 GMT
+notAfter=Nov 20 11:03:29 2027 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:FALSE
+  X509v3 Key Usage: critical
+  Digital Signature
+  X509v3 Extended Key Usage: 
+  TLS Web Client Authentication
+sha256 Fingerprint=34:45:1C:AD:F2:FC:1B:B9:3F:F7:6F:D6:E4:EF:42:D3:9D:67:D5:90:4C:A9:DB:78:7F:C6:02:AC:4B:65:C0:5E
+
+== certs/hubs/hub-syl.crt
+subject=C=BD, O=Jatrapath Courier Ltd (Lab), OU=Sylhet-Hub, CN=hub-syl.jatrapath.test
+issuer=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Issuing CA
+serial=2D222B282C4506476D42ED1E2D29C359
+notBefore=Nov 20 09:30:36 2026 GMT
+notAfter=Dec 10 09:30:36 2026 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:FALSE
+  X509v3 Key Usage: critical
+  Digital Signature
+  X509v3 Extended Key Usage: 
+  TLS Web Client Authentication
+sha256 Fingerprint=EC:CF:B9:3C:FF:F0:DB:5E:4D:4D:50:92:4E:C5:5F:18:59:75:BD:97:D5:69:B3:4E:0A:86:65:E4:CA:BD:71:7E
+
+== certs/signers/fo-karim.crt
+subject=C=BD, O=Jatrapath Courier Ltd (Lab), OU=Finance, CN=fo-karim (Finance Officer)
+issuer=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Issuing CA
+serial=2D222B282C4506476D42ED1E2D29C35B
+notBefore=Nov 20 09:59:20 2026 GMT
+notAfter=Nov 19 09:59:20 2028 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:FALSE
+  X509v3 Key Usage: critical
+  Digital Signature, Non Repudiation
+  X509v3 Extended Key Usage: 
+  E-mail Protection, 1.3.6.1.5.5.7.3.36
+sha256 Fingerprint=97:BD:27:FB:CB:99:86:E9:FF:E6:CD:8F:9C:BC:09:59:A0:F1:C9:2F:4D:23:44:AB:78:31:55:10:3B:30:FB:E0
+
+== certs/signers/fo-rahim.crt
+subject=C=BD, O=Jatrapath Courier Ltd (Lab), OU=Finance, CN=fo-rahim (Finance Officer)
+issuer=C=BD, O=Jatrapath Courier Ltd (Lab), CN=Jatrapath Issuing CA
+serial=2D222B282C4506476D42ED1E2D29C35A
+notBefore=Nov 20 09:58:12 2026 GMT
+notAfter=Nov 19 09:58:12 2028 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:FALSE
+  X509v3 Key Usage: critical
+  Digital Signature, Non Repudiation
+  X509v3 Extended Key Usage: 
+  E-mail Protection, 1.3.6.1.5.5.7.3.36
+sha256 Fingerprint=77:B7:B4:A0:CF:35:11:BB:EC:FD:FB:71:77:13:00:B3:86:FB:ED:AB:A8:7F:61:DC:B3:CC:30:D9:57:64:5C:C1
+
+== certs/rogue/rogue-ca.crt
+subject=CN=Rogue Test CA
+issuer=CN=Rogue Test CA
+serial=105416C21B437F874256590EEAD3D6F374789D57
+notBefore=Nov 20 09:19:14 2026 GMT
+notAfter=Nov 20 09:19:14 2027 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:TRUE
+  X509v3 Key Usage: critical
+  Certificate Sign
+sha256 Fingerprint=98:4F:4D:0C:42:B6:DF:59:04:4F:99:24:C6:A5:47:2D:E3:A6:F3:FE:CD:56:E6:40:42:85:A3:C7:D4:0D:98:7C
+
+== certs/rogue/rogue-hub.crt
+subject=CN=hub-ctg.jatrapath.test
+issuer=CN=Rogue Test CA
+serial=43440FFC9FA15B239725A7D81E034F150FE9A44C
+notBefore=Nov 20 09:19:22 2026 GMT
+notAfter=Nov 20 09:19:22 2027 GMT
+  Public Key Algorithm: id-ecPublicKey
+  Public-Key: (256 bit)
+  ASN1 OID: prime256v1
+  NIST CURVE: P-256
+  X509v3 Basic Constraints: critical
+  CA:FALSE
+  X509v3 Key Usage: critical
+  Digital Signature
+  X509v3 Extended Key Usage: 
+  TLS Web Client Authentication
+sha256 Fingerprint=6A:A0:18:AC:D3:AB:2F:8B:04:49:75:5D:FB:4D:90:8D:61:70:F6:C7:A6:D4:AD:67:18:9E:D4:EE:56:19:57:57

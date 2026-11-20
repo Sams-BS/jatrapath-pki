@@ -1,0 +1,50 @@
+Jatrapath lab test run - 2026-11-20 18:15
+Starting the lab...
+
+--- Chain and trust (R4) ---
+PASS  E-01  Issuing CA chains to the root
+PASS  E-02  Server certificate valid for portal
+PASS  E-06  Untrusted chain is refused
+PASS  E-26  Hostname mismatch is refused
+PASS  E-33  Hub (client) cert refused as a server cert
+--- HTTPS portal (R5) ---
+PASS  E-03  Portal page loads over HTTPS
+PASS  E-04  TLS 1.3 is used
+PASS  E-05a  HTTP redirects to HTTPS
+PASS  E-05b  HSTS header is sent
+PASS  E-34  Sniffer sees no readable page text in HTTPS
+--- Hub uploads with mutual TLS (R6, R7) ---
+PASS  E-07  Hub certificate valid for client use
+PASS  E-08  Valid hub certificate: accepted
+PASS  E-09  No certificate: refused
+PASS  E-10  Rogue CA certificate: refused
+PASS  E-11  Wrong type (server cert): refused
+PASS  E-13  Expired certificate: refused
+PASS  E-14  Revoked certificate: refused
+PASS  E-15  Refusals logged with reasons
+PASS  E-16  Expiry warning is raised
+--- Signed PDF statements (R8) ---
+PASS  E-17  Genuine statement verifies
+PASS  E-18  Forged statement fails
+PASS  E-19  Revoked signer is flagged
+--- Downgrade (R5) ---
+PASS  E-20  TLS 1.0 refused
+PASS  E-21  TLS 1.1 refused
+PASS  E-22  Cipher without forward secrecy refused
+PASS  E-23  Old CBC cipher refused
+PASS  E-24  Strong TLS 1.2 still works
+--- Issuance control and AI-driven threat (R4, R13) ---
+PASS  E-27  Issuance with one approver: refused
+PASS  E-28  Out-of-policy name: refused
+PASS  E-29  Urgent unverified revoke (AI call): refused
+PASS  E-29b  Hub certificate still valid after it
+--- Key protection (R9) ---
+FAIL  E-37  No private key is tracked by Git
+      expected: NO-KEYS-IN-GIT
+      got: KEY FOUND: ca/issuing/newcerts/2D222B282C4506476D42ED1E2D29C357.pem
+ca/issuing/newcerts/2D222B282C4506476D42ED1E2D29C358.pem
+ca/issuing/newcerts/2D222B282C4506476D42ED1E2D29C359.pem
+--- TLS scan (R5) ---
+PASS  E-25  Scan: TLS 1.0 not offered
+
+RESULT: 32 passed, 1 failed

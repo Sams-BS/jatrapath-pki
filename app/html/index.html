@@ -1,9 +1,45 @@
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Jatrapath Courier (Lab)</title></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jatrapath Courier (Lab)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #1d2733; }
+  header { background: #0b5c46; color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0; font-size: 22px; }
+  .lab { background: #fff3cd; color: #6b4e00; padding: 8px 24px; font-size: 14px; }
+  main { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { margin-top: 0; font-size: 18px; }
+  .ok { color: #0b5c46; font-weight: bold; }
+  a { color: #0b5c46; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td { border-bottom: 1px solid #e3e7eb; padding: 6px 4px; }
+</style>
+</head>
 <body>
-  <h1>Jatrapath Courier - Customer Portal (Lab copy)</h1>
-  <p>If you can read this over HTTPS, TLS is working.</p>
-  <p>All data here is fake. This is a university lab system.</p>
+<header><h1>Jatrapath Courier - Customer Portal (Lab copy)</h1></header>
+<div class="lab">University lab system. Every name, parcel and amount here is fake.</div>
+<main>
+  <div class="card">
+    <h2>Track a parcel</h2>
+    <p>Sample parcel <b>JP-TEST-000123</b> (fake data)</p>
+    <table>
+      <tr><td>Picked up</td><td>Dhaka hub</td></tr>
+      <tr><td>In transit</td><td>Chattogram hub</td></tr>
+      <tr><td>Status</td><td>Out for delivery</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Is this connection safe?</h2>
+    <p class="ok">If you can read this page over HTTPS, TLS is working.</p>
+    <p>This site only allows TLS 1.3 and strong TLS 1.2. Old versions (TLS 1.0 and 1.1) are refused, and plain HTTP is redirected to HTTPS.</p>
+  </div>
+  <div class="card">
+    <h2>For merchants</h2>
+    <p>Got a COD settlement statement? <a href="/merchant.html">Learn how to check that it is genuine</a>.</p>
+  </div>
+</main>
 </body>
 </html>
