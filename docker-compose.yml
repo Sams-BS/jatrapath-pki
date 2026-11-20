@@ -7,6 +7,7 @@ services:
       - ./certs/server/fullchain.crt:/etc/nginx/certs/fullchain.crt:ro
       - ./certs/server/private/server.key:/etc/nginx/certs/server.key:ro
       - ./certs/server/client-ca.crt:/etc/nginx/certs/client-ca.crt:ro
+      - ./certs/server/crl-bundle.crl:/etc/nginx/certs/crl-bundle.crl:ro
       - ./app/html:/usr/share/nginx/html:ro
       - ./logs:/var/log/nginx
     networks:
