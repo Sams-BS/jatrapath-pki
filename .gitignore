@@ -2,3 +2,4 @@
 *.p12
 ca/**/private/
 .env
+logs/
