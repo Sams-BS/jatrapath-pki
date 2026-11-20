@@ -1,0 +1,4 @@
+*.key
+*.p12
+ca/**/private/
+.env
