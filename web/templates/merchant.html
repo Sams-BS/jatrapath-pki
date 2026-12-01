@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Merchant statements - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>Merchant statements</h1>
+<p class="lead">Every COD settlement statement is digitally signed by a Jatrapath finance officer. Click <b>Check</b> to let the portal verify one, or follow the steps below in Adobe Acrobat Reader.</p>
+
+{% include "_result.html" %}
+
+<div class="card">
+  <h2>Your statements (lab samples)</h2>
+  {% if files %}
+  <table>
+    <tr><th>File</th><th></th></tr>
+    {% for f in files %}
+    <tr><td class="mono">{{ f }}</td><td style="text-align:right"><a class="btn small" href="/merchant?check={{ f }}">Check</a></td></tr>
+    {% endfor %}
+  </table>
+  <p class="note">The lab samples include a genuine statement, a forged copy (amount changed), and one signed by an officer whose key was revoked.</p>
+  {% else %}
+  <p class="note">No statements found in the <code>statements</code> folder.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Check it yourself in Adobe Acrobat Reader (about 1 minute)</h2>
+  <ol>
+    <li>Open the statement PDF in Adobe Acrobat Reader, not in a web browser.</li>
+    <li>Look at the bar at the top. A green tick and <b>"Signed and all signatures are valid"</b> means go to step 3.</li>
+    <li>Click <b>Signature Panel</b>. The signer's name must end with <b>(Finance Officer)</b>, the organisation must be <b>Jatrapath Courier</b>, and it must say <b>"Document has not been modified since this signature was applied"</b>.</li>
+    <li>Compare the amount with your account in the merchant portal. If both match, the statement is genuine.</li>
+  </ol>
+  <p class="note">In the lab, Adobe will not know our private Root CA, so it shows "validity unknown". That is expected; a real company would use a certificate Adobe trusts.</p>
+</div>
+<div class="card warnbox">
+  <p style="margin:0"><b>Stop</b> if you see a red cross, a yellow warning, or the words "modified" or "revoked". Do not trust the statement. Call merchant support using the number on this official website, never a number written inside the PDF or an email.</p>
+</div>
+{% endblock %}

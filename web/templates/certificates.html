@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Certificates - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>Certificates in the lab</h1>
+<p class="lead">Every public certificate in the lab, checked live against our Root CA and revocation list each time you open this page. Private keys are never shown or even visible to the website.</p>
+
+<div class="card">
+  <h2>Chain of trust</h2>
+  <div class="chain">
+    {% for c in chain %}
+    <div class="link"><b>{{ c.name }}</b><small>{{ c.type }} &middot; {{ c.algo }} &middot; valid until {{ c.until }}</small><small class="mono">SHA-256 {{ c.fp }}</small></div>
+    {% if not loop.last %}<div class="arrow">&#8595; signs</div>{% endif %}
+    {% endfor %}
+  </div>
+  <p class="note">The Root CA key is kept offline (switched off). It only signed the Issuing CA. The Issuing CA signs everything else.</p>
+</div>
+
+<div class="card">
+  <h2>All certificates</h2>
+  <div class="scroll"><table>
+    <tr><th>File</th><th>Name</th><th>Type</th><th>Valid until</th><th>Status</th></tr>
+    {% for r in rows %}
+    <tr><td class="mono">{{ r.path }}</td><td>{{ r.name }}</td><td>{{ r.type }}</td><td>{{ r.until }}</td>
+        <td><span class="badge {{ 'b-good' if r.verdict=='good' else ('b-warn' if r.verdict=='warn' else 'b-bad') }}">{{ r.headline }}</span></td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <h2>Revocation lists (CRLs)</h2>
+  <table>
+    <tr><th>List</th><th>Revoked certificates</th><th>Status</th></tr>
+    {% for c in crl_rows %}
+    <tr><td>{{ c.label }}</td><td>{{ c.revoked }}</td><td><span class="badge {{ 'b-good' if c.ok == True else ('b-warn' if c.ok == None else 'b-bad') }}">{{ c.text }}</span></td></tr>
+    {% endfor %}
+  </table>
+  <p class="note">The issuing list is valid for 7 days. If it expires, uploads and checks stop (fail closed) until <code>./scripts/publish-crl.sh</code> is run.</p>
+</div>
+{% endblock %}

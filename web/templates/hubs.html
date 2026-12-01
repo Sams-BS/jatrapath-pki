@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Hub uploads - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>Hub uploads</h1>
+<p class="lead">Hub PCs send their daily delivery files to <b>upload.jatrapath.test</b>. Before any file is accepted, the hub must prove who it is with its own certificate (this is called <b>mutual TLS</b>). No valid certificate, no upload, and nothing is stored.</p>
+
+<div class="grid">
+  <div class="card okbox" style="margin:0"><h2>Accepted</h2><p style="margin:0">A hub certificate issued by our CA, in date, not revoked, and of the "hub client" type.</p></div>
+  <div class="card warnbox" style="margin:0"><h2>Refused and logged</h2><p style="margin:0">No certificate, a certificate from a fake CA, the wrong type, an expired one, or a revoked one.</p></div>
+</div>
+
+<div class="card">
+  <h2>Latest upload attempts</h2>
+  {% if log %}
+  <div class="scroll"><table>
+    <tr><th>Time (UTC)</th><th>Hub</th><th>Result</th><th>Reason</th></tr>
+    {% for r in log %}
+    <tr><td class="mono">{{ r.when }}</td><td>{{ r.who }}</td>
+        <td>{% if r.accepted %}<span class="badge b-good">ACCEPTED</span>{% else %}<span class="badge b-bad">REFUSED</span>{% endif %}</td>
+        <td>{{ r.reason }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">Read from <code>logs/upload.log</code>. Newest first.</p>
+  {% else %}<p class="note">No upload attempts logged yet.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Files received from hubs</h2>
+  {% if inbox %}
+  <table>
+    <tr><th>Received</th><th>Hub</th><th>File</th><th>Size</th></tr>
+    {% for f in inbox %}<tr><td class="mono">{{ f.when }}</td><td>{{ f.hub }}</td><td class="mono">{{ f.name }}</td><td>{{ f.size }} bytes</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="note">No files yet. Only accepted uploads appear here.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Try it from the lab hub PC (terminal)</h2>
+  <p>Valid Chattogram hub (accepted and stored):</p>
+  <pre class="mono" style="white-space:pre-wrap">docker compose exec client sh -c "echo parcels > /tmp/day.csv; curl -s --cacert /lab/root.crt --cert /lab/hubs/hub-ctg.crt --key /lab/hubs/private/hub-ctg.key -F file=@/tmp/day.csv https://upload.jatrapath.test/upload"</pre>
+  <p>Revoked Khulna hub (refused, nothing stored): the same command with <code>hub-khl</code> instead of <code>hub-ctg</code>.</p>
+</div>
+{% endblock %}

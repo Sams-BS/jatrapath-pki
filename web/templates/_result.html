@@ -1,0 +1,26 @@
+{% if result %}
+<div class="result {{ result.verdict }}">
+  <div class="big">
+    <div class="mark">{{ '&#10003;'|safe if result.verdict == 'good' else ('!' if result.verdict == 'warn' else '&#10007;'|safe) }}</div>
+    <div>
+      <h2>{{ result.headline }}</h2>
+      {% if result.explain %}<p>{{ result.explain }}</p>{% endif %}
+      {% if result.filename %}<p class="note">File: <span class="mono">{{ result.filename }}</span></p>{% endif %}
+    </div>
+  </div>
+  {% if result.steps %}
+  <ul class="steps">
+    {% for ok, title, text in result.steps %}
+    <li><span class="s {{ 'ok' if ok == True else ('no' if ok == False else 'mid') }}">{{ '&#10003;'|safe if ok == True else ('&#10007;'|safe if ok == False else '?') }}</span>
+        <div><b>{{ title }}</b><span class="t">{{ text }}</span></div></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% if result.details %}
+<div class="card">
+  <h2>Details</h2>
+  <table class="kv">{% for k, v in result.details %}<tr><td>{{ k }}</td><td class="{{ 'mono' if 'fingerprint' in k or 'Serial' in k or 'pyHanko' in k }}">{{ v }}</td></tr>{% endfor %}</table>
+</div>
+{% endif %}
+{% endif %}

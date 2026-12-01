@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Check a document - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>Check a document</h1>
+<p class="lead">Upload a <b>signed payment statement (PDF)</b> or a <b>certificate (.crt / .pem)</b>. The portal checks it against our own Root CA and revocation list, and tells you in plain words if you can trust it.</p>
+
+{% include "_result.html" %}
+
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    <div class="drop">
+      <b>Choose a file</b><br>
+      <input type="file" name="document" accept=".pdf,.crt,.pem,.cer,.der" required><br>
+      <button class="btn" type="submit">Check this file</button>
+      <p class="note">Up to 10 MB. Never upload a private key (.key) file anywhere.</p>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>What the portal checks</h2>
+  <table>
+    <tr><th>For a statement PDF</th><th>For a certificate</th></tr>
+    <tr><td>1. Is there a digital signature at all?</td><td>1. Was it issued by our CA chain?</td></tr>
+    <tr><td>2. Has anything changed since it was signed?</td><td>2. Is it still in date?</td></tr>
+    <tr><td>3. Does the signer's certificate lead to our Root CA?</td><td>3. Is it on our revocation list?</td></tr>
+    <tr><td>4. Is the signer's certificate revoked?</td><td>4. What type is it (website, hub, signer, CA)?</td></tr>
+    <tr><td>5. Is the signer a finance officer with a document-signing certificate?</td><td>5. Does it expire within 30 days? (warning)</td></tr>
+  </table>
+</div>
+{% endblock %}

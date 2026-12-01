@@ -2,6 +2,7 @@
 # Runs every Jatrapath lab test and prints PASS or FAIL for each.
 # Usage (from ~/jatrapath-pki):   ./scripts/run-all-tests.sh
 # Add --scan to also run the testssl.sh scan (takes about 1 minute).
+# The website (Security tests page) shows the newest result file from evidence/.
 
 cd "$(dirname "$0")/.." || exit 1
 PASS=0; FAIL=0
@@ -79,6 +80,19 @@ if [ -x .venv/bin/pyhanko ]; then
 else
   echo "SKIP  E-17..E-19  (.venv not found - run Step 30 first)"
 fi
+
+echo "--- Website: document checker, uploads, keys (R6, R8, R9) ---"
+check_doc() { run "curl -s --cacert /lab/root.crt -F document=@/lab/statements/$1 https://portal.jatrapath.test/verify"; }
+result E-38 "Website: genuine statement shows GENUINE"   "GENUINE - signed by Jatrapath"   "$(check_doc JC-2026-0001-signed.pdf)"
+result E-39 "Website: forged statement shows FORGED"     "FORGED / EDITED"                 "$(check_doc JC-2026-0001-forged.pdf)"
+result E-40 "Website: revoked signer is flagged"         "SIGNER REVOKED"                  "$(check_doc JC-2026-0002-karim.pdf)"
+result E-41 "Website container sees no private key"      "^0$" \
+  "$(docker compose exec -T web sh -c 'find /lab /app -type f \( -name "*.key" -o -path "*/private/*" \) | wc -l' 2>&1)"
+upload() { run "echo 'parcel,status' > /tmp/day.csv; curl -s --cacert /lab/root.crt --cert /lab/hubs/$1.crt --key /lab/hubs/private/$1.key -F file=@/tmp/day.csv https://upload.jatrapath.test/upload"; }
+BEFORE=$(find hub-inbox -type f 2>/dev/null | wc -l); upload hub-khl >/dev/null; AFTER=$(find hub-inbox -type f 2>/dev/null | wc -l)
+result E-42 "Refused upload (revoked hub) stores nothing" "NOTHING-STORED" "$([ "$BEFORE" = "$AFTER" ] && echo NOTHING-STORED || echo "STORED $BEFORE -> $AFTER")"
+OUT=$(upload hub-ctg); AFTER2=$(find hub-inbox -type f 2>/dev/null | wc -l)
+result E-43 "Accepted upload (valid hub) is stored"     "ACCEPTED: stored" "$OUT (files: $AFTER -> $AFTER2)"
 
 echo "--- Downgrade (R5) ---"
 result E-20 "TLS 1.0 refused"                          "alert protocol version" "$(tls '-tls1 -cipher DEFAULT:@SECLEVEL=0')"

@@ -1,6 +1,9 @@
+# Jatrapath Courier lab. Start: docker compose up -d --build   Stop: docker compose down
 services:
+  # nginx: does all HTTPS / mutual TLS work (portal + hub uploads)
   server:
     image: nginx:1.27-alpine
+    depends_on: [web]
     volumes:
       - ./nginx/portal.conf:/etc/nginx/conf.d/default.conf:ro
       - ./nginx/upload.conf:/etc/nginx/conf.d/upload.conf:ro
@@ -8,7 +11,6 @@ services:
       - ./certs/server/private/server.key:/etc/nginx/certs/server.key:ro
       - ./certs/server/client-ca.crt:/etc/nginx/certs/client-ca.crt:ro
       - ./certs/server/crl-bundle.crl:/etc/nginx/certs/crl-bundle.crl:ro
-      - ./app/html:/usr/share/nginx/html:ro
       - ./logs:/var/log/nginx
     networks:
       labnet:
@@ -16,7 +18,31 @@ services:
           - portal.jatrapath.test
           - merchant.jatrapath.test
           - upload.jatrapath.test
+      appnet:
 
+  # The website app (pages + document checker). Only nginx can reach it.
+  web:
+    build: ./web
+    volumes:
+      - ./ca/root/root.crt:/lab/root.crt:ro
+      - ./ca/issuing/issuing.crt:/lab/issuing.crt:ro
+      - ./ca/issuing/issuing.crl:/lab/issuing.crl:ro
+      - ./ca/root/root.crl:/lab/root.crl:ro
+      - ./certs:/lab/certs:ro
+      - ./statements:/lab/statements:ro
+      - ./logs:/lab/logs:ro
+      - ./evidence:/lab/evidence:ro
+      - ./hub-inbox:/data/inbox
+    # Hide every private key folder from the website (empty folders on top)
+    tmpfs:
+      - /lab/certs/server/private
+      - /lab/certs/hubs/private
+      - /lab/certs/signers/private
+      - /lab/certs/rogue/private
+    networks:
+      - appnet
+
+  # The test "hub PC"
   client:
     build: ./client
     volumes:
@@ -24,9 +50,34 @@ services:
       - ./certs/hubs:/lab/hubs:ro
       - ./certs/rogue:/lab/rogue:ro
       - ./certs/server:/lab/server:ro
+      - ./statements:/lab/statements:ro
     networks:
       - labnet
+
+  # Lab browser: Firefox that runs INSIDE the lab and trusts our Root CA.
+  # You watch it from Windows at http://localhost:5800 (only your own PC can open it).
+  browser:
+    image: jlesage/firefox:v26.09.1
+    shm_size: 1gb
+    environment:
+      - DISPLAY_WIDTH=1366
+      - DISPLAY_HEIGHT=768
+      - KEEP_APP_RUNNING=1
+    volumes:
+      - ./ca/root/root.crt:/lab/root.crt:ro
+      - ./labbrowser/policies.json:/usr/lib/firefox/distribution/policies.json:ro
+      # Files you can pick on the "Check a document" page (file dialog: /statements)
+      - ./statements:/statements:ro
+    ports:
+      - "127.0.0.1:5800:5800"
+    networks:
+      - labnet
+      - viewer
 
 networks:
   labnet:
     internal: true
+  appnet:
+    internal: true
+  # Only so Windows can open the lab browser screen at localhost:5800
+  viewer:

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}How it works - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>How it works</h1>
+<p class="lead">Jatrapath is a made-up courier company. We built a small "certificate system" (a PKI) for it and used it to protect three things: the website, the hub uploads, and the payment statements.</p>
+
+<div class="card">
+  <h2>The lab (all on one laptop, inside Docker)</h2>
+  <svg class="diagram" viewBox="0 0 900 350" role="img" aria-label="Lab diagram">
+    <defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0b5c46"/></marker></defs>
+    <rect x="10" y="10" width="880" height="250" rx="14" fill="#f3faf7" stroke="#0b5c46" stroke-dasharray="6 5"/>
+    <text x="26" y="34" font-size="14" fill="#0b5c46" font-weight="700">Isolated lab network "labnet" (no internet)</text>
+    <rect x="40" y="60" width="190" height="78" rx="10" fill="#fff" stroke="#0b5c46" stroke-width="2"/>
+    <text x="135" y="88" text-anchor="middle" font-size="14" font-weight="700">Lab browser</text>
+    <text x="135" y="108" text-anchor="middle" font-size="12" fill="#5b6876">trusts our Root CA</text>
+    <text x="135" y="124" text-anchor="middle" font-size="12" fill="#5b6876">(only .test sites)</text>
+    <rect x="40" y="160" width="190" height="78" rx="10" fill="#fff" stroke="#0b5c46" stroke-width="2"/>
+    <text x="135" y="188" text-anchor="middle" font-size="14" font-weight="700">Hub PC ("client")</text>
+    <text x="135" y="208" text-anchor="middle" font-size="12" fill="#5b6876">has a hub certificate</text>
+    <text x="135" y="224" text-anchor="middle" font-size="12" fill="#5b6876">runs all the tests</text>
+    <rect x="345" y="60" width="220" height="178" rx="10" fill="#fff" stroke="#0b5c46" stroke-width="2"/>
+    <text x="455" y="88" text-anchor="middle" font-size="14" font-weight="700">Web server (nginx)</text>
+    <text x="455" y="112" text-anchor="middle" font-size="12" fill="#5b6876">portal.jatrapath.test</text>
+    <text x="455" y="128" text-anchor="middle" font-size="12" fill="#5b6876">TLS 1.3 / strong 1.2, HSTS</text>
+    <text x="455" y="164" text-anchor="middle" font-size="12" fill="#5b6876">upload.jatrapath.test</text>
+    <text x="455" y="180" text-anchor="middle" font-size="12" fill="#5b6876">asks for a hub certificate</text>
+    <text x="455" y="196" text-anchor="middle" font-size="12" fill="#5b6876">checks the revocation list</text>
+    <rect x="670" y="100" width="200" height="98" rx="10" fill="#fff" stroke="#0b5c46" stroke-width="2"/>
+    <text x="770" y="128" text-anchor="middle" font-size="14" font-weight="700">Website app</text>
+    <text x="770" y="148" text-anchor="middle" font-size="12" fill="#5b6876">pages + document checker</text>
+    <text x="770" y="164" text-anchor="middle" font-size="12" fill="#5b6876">stores accepted uploads</text>
+    <text x="770" y="180" text-anchor="middle" font-size="12" fill="#5b6876">never sees private keys</text>
+    <line x1="230" y1="99" x2="343" y2="120" stroke="#0b5c46" stroke-width="2" marker-end="url(#a)"/>
+    <text x="250" y="96" font-size="11" fill="#0b5c46">HTTPS</text>
+    <line x1="230" y1="199" x2="343" y2="180" stroke="#0b5c46" stroke-width="2" marker-end="url(#a)"/>
+    <text x="244" y="214" font-size="11" fill="#0b5c46">mutual TLS</text>
+    <line x1="565" y1="149" x2="668" y2="149" stroke="#0b5c46" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="345" y="276" width="220" height="44" rx="10" fill="#fff" stroke="#b42318" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="455" y="303" text-anchor="middle" font-size="13" font-weight="700" fill="#b42318">Root CA key: offline</text>
+    <rect x="40" y="276" width="190" height="44" rx="10" fill="#fff" stroke="#5b6876" stroke-width="2"/>
+    <text x="135" y="303" text-anchor="middle" font-size="13">Your Windows screen</text>
+    <path d="M40,298 L24,298 L24,99 L38,99" fill="none" stroke="#5b6876" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#a)"/>
+    <text x="135" y="342" text-anchor="middle" font-size="11" fill="#5b6876">watches the lab browser at localhost:5800</text>
+  </svg>
+  <p class="note">The lab Root CA is installed <b>only inside the lab browser container</b>, never in your Windows browser. That follows the brief's rule.</p>
+</div>
+
+<div class="grid">
+  <div class="card" style="margin:0"><h2>1. Certificate</h2><p>An ID card for a computer or a person. It says "this public key belongs to portal.jatrapath.test" and is signed by someone you trust.</p></div>
+  <div class="card" style="margin:0"><h2>2. Chain of trust</h2><p>The Root CA signs the Issuing CA. The Issuing CA signs the website, hub and officer certificates. If you trust the root, you can check everything below it.</p></div>
+  <div class="card" style="margin:0"><h2>3. Revocation</h2><p>If a key is stolen, we put its certificate on a "cancelled" list (CRL). The upload service and the checker refuse anything on it.</p></div>
+</div>
+
+<div class="card">
+  <h2>Our chain right now</h2>
+  <div class="chain">
+    {% for c in chain %}
+    <div class="link"><b>{{ c.name }}</b><small>{{ c.type }} &middot; {{ c.algo }} &middot; valid until {{ c.until }}</small></div>
+    {% if not loop.last %}<div class="arrow">&#8595; signs</div>{% endif %}
+    {% endfor %}
+  </div>
+  <p class="note">This page is using <b>{{ tls.protocol }}</b> with <span class="mono">{{ tls.cipher }}</span>.</p>
+</div>
+
+<div class="card">
+  <h2>What protects what</h2>
+  <table>
+    <tr><th>Thing to protect</th><th>Attack</th><th>What stops it</th><th>See it</th></tr>
+    <tr><td>Customer portal</td><td>Someone listens in or fakes the website</td><td>HTTPS with our server certificate, TLS 1.3, HSTS, no old TLS</td><td><a href="/">padlock + Home</a></td></tr>
+    <tr><td>Hub uploads</td><td>A stolen or fake PC uploads files</td><td>Mutual TLS: every hub has its own certificate; expired/revoked/fake ones refused</td><td><a href="/hubs">Hub uploads</a></td></tr>
+    <tr><td>Payment statements</td><td>Someone edits the amount</td><td>Finance officer's digital signature; any edit breaks it</td><td><a href="/verify">Check a document</a></td></tr>
+    <tr><td>The CA itself</td><td>A fake "urgent call from the MD" asks for a certificate</td><td>Two different approvers needed; refusals raise an alert</td><td><a href="/tests">Security tests</a></td></tr>
+    <tr><td>Private keys</td><td>Key copied or leaked</td><td>Keys stay in private folders, never in Git, never visible to the website</td><td><a href="/tests">E-37, E-41</a></td></tr>
+  </table>
+</div>
+{% endblock %}

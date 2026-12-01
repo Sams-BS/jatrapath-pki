@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Security tests - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>Security tests</h1>
+<p class="lead">The results of <code>./scripts/run-all-tests.sh</code>, grouped into the test categories the project brief asks for (Section 7), plus live checks the website runs right now.</p>
+
+{% if run_name %}
+<div class="pill-row" style="margin-bottom:18px">
+  <div class="stat"><b style="color:var(--green)">{{ total_pass }}</b><span>tests passed</span></div>
+  <div class="stat"><b style="color:{{ 'var(--red)' if total_fail else 'var(--muted)' }}">{{ total_fail }}</b><span>tests failed</span></div>
+  <div class="stat"><b class="mono" style="font-size:15px;padding-top:6px">{{ run_name }}</b><span>latest test run file</span></div>
+</div>
+
+<div class="card">
+  <h2>Brief's minimum tests (Section 7)</h2>
+  <table>
+    <tr><th>Category</th><th>Needed</th><th>We have (passing)</th><th></th></tr>
+    {% for g in groups if g.minimum %}
+    <tr><td>{{ g.name }}</td><td>{{ g.minimum }}</td><td>{{ g.passed }}</td>
+        <td>{% if g.passed >= g.minimum %}<span class="badge b-good">Met</span>{% else %}<span class="badge b-bad">Not met</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% for g in groups %}
+<div class="card">
+  <h2>{{ g.name }} <span class="badge b-grey">{{ g.passed }} / {{ g.rows|length }} passed</span></h2>
+  <div class="scroll"><table>
+    <tr><th style="width:70px">ID</th><th style="width:60px">Req.</th><th>What it proves</th><th style="width:80px">Result</th></tr>
+    {% for t in g.rows %}
+    <tr><td class="mono">{{ t.id }}</td><td>{{ t.req }}</td><td>{{ t.plain }}</td>
+        <td><span class="badge {{ 'b-good' if t.result=='PASS' else ('b-bad' if t.result=='FAIL' else 'b-grey') }}">{{ t.result }}</span></td></tr>
+    {% endfor %}
+  </table></div>
+</div>
+{% endfor %}
+{% else %}
+<div class="card warnbox"><h2>No test run found yet</h2><p>Run <code>./scripts/run-all-tests.sh</code> in the project folder, then reload this page.</p></div>
+{% endif %}
+
+<h1 style="font-size:22px;margin-top:30px">Live checks (right now)</h1>
+<p class="lead">These are worked out by the website each time you open the page.</p>
+
+<div class="grid">
+  <div class="card" style="margin:0">
+    <h2>Revocation lists</h2>
+    {% for c in crl_rows %}<p style="margin:4px 0">{{ c.label }}: <span class="badge {{ 'b-good' if c.ok == True else ('b-warn' if c.ok == None else 'b-bad') }}">{{ c.text }}</span></p>{% endfor %}
+  </div>
+  <div class="card" style="margin:0">
+    <h2>Expiry warnings</h2>
+    {% set warn = certs|selectattr('verdict','equalto','warn')|list %}
+    {% if warn %}{% for c in warn %}<p style="margin:4px 0"><span class="badge b-warn">WARNING</span> {{ c.name }} expires {{ c.until }} - renew it</p>{% endfor %}
+    {% else %}<p class="note">No certificate expires in the next 30 days.</p>{% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Certificate issuance log (dual approval, AI-threat)</h2>
+  {% if issuance %}
+  <div class="scroll"><table>
+    <tr><th>Time (UTC)</th><th>Action</th><th>Details</th></tr>
+    {% for r in issuance %}<tr><td class="mono">{{ r.when }}</td>
+      <td><span class="badge {{ 'b-bad' if r.action=='REFUSED' else ('b-warn' if r.action=='REVOKED' else 'b-good') }}">{{ r.action }}</span></td>
+      <td class="mono" style="font-size:12px">{{ r.rest }}</td></tr>{% endfor %}
+  </table></div>
+  <p class="note">Every request to the CA goes through <code>scripts/ca-request.sh</code>. A request without two different approvers is REFUSED and raises an ALERT.</p>
+  {% else %}<p class="note">No entries in <code>logs/issuance.log</code> yet.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Latest hub upload attempts</h2>
+  {% if uploads %}<table>{% for r in uploads %}<tr><td class="mono">{{ r.when }}</td><td>{{ r.who }}</td>
+    <td>{% if r.accepted %}<span class="badge b-good">ACCEPTED</span>{% else %}<span class="badge b-bad">REFUSED</span>{% endif %}</td><td>{{ r.reason }}</td></tr>{% endfor %}</table>
+  <p class="note">Full list on the <a href="/hubs">Hub uploads</a> page.</p>
+  {% else %}<p class="note">No upload attempts yet.</p>{% endif %}
+</div>
+{% endblock %}

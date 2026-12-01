@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Jatrapath Courier (Lab){% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <a class="brand" href="/"><span class="logo">J</span> Jatrapath Courier</a>
+  <nav class="nav">
+    <a href="/" class="{{ 'on' if nav == '/' }}">Home</a>
+    <a href="/merchant" class="{{ 'on' if nav.startswith('/merchant') }}">Merchants</a>
+    <a href="/verify" class="{{ 'on' if nav.startswith('/verify') }}">Check a document</a>
+    <a href="/hubs" class="{{ 'on' if nav.startswith('/hubs') }}">Hub uploads</a>
+    <a href="/certificates" class="{{ 'on' if nav.startswith('/certificates') }}">Certificates</a>
+    <a href="/tests" class="{{ 'on' if nav.startswith('/tests') }}">Security tests</a>
+    <a href="/how-it-works" class="{{ 'on' if nav.startswith('/how') }}">How it works</a>
+  </nav>
+</div></div>
+<div class="labbar"><div class="wrap">University lab system (CSE487). Every name, parcel and amount here is fake. Only <b>.test</b> names are used.</div></div>
+{% if not crl_ok %}
+<div class="crlbar"><div class="wrap"><b>Revocation list out of date.</b> Uploads and signature checks fail closed until someone runs <code style="background:rgba(255,255,255,.2);color:#fff">./scripts/publish-crl.sh</code>.</div></div>
+{% endif %}
+<main class="wrap">
+{% block body %}{% endblock %}
+</main>
+<footer>Jatrapath Courier Ltd. is a fictional company made for a university project. Lab copy, not a real service.</footer>
+</body>
+</html>

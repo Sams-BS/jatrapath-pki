@@ -1,0 +1,22 @@
+{
+  "policies": {
+    "Certificates": { "Install": ["/lab/root.crt"] },
+    "Homepage": { "URL": "https://portal.jatrapath.test/", "StartPage": "homepage" },
+    "WebsiteFilter": {
+      "Block": ["<all_urls>"],
+      "Exceptions": ["https://*.jatrapath.test/*", "http://*.jatrapath.test/*"]
+    },
+    "DNSOverHTTPS": { "Enabled": false, "Locked": true },
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "DisableAppUpdate": true,
+    "DontCheckDefaultBrowser": true,
+    "NoDefaultBookmarks": true,
+    "CaptivePortal": false,
+    "NetworkPrediction": false,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "UserMessaging": { "WhatsNew": false, "ExtensionRecommendations": false, "FeatureRecommendations": false, "SkipOnboarding": true }
+  }
+}
