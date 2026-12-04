@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Diagrams - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>Diagrams</h1>
+<p class="lead">All the pictures the report needs. Right-click a diagram and choose <b>Save image as</b> to put it in your slides or report.</p>
+<div class="filters">
+  <a class="chip" href="#d1">D1 Real system</a><a class="chip" href="#d2">D2 CA hierarchy</a><a class="chip" href="#d3">D3 Lab setup</a>
+  <a class="chip" href="#d4">D4 Hub upload</a><a class="chip" href="#d5">D5 Signing</a><a class="chip" href="#d6">D6-D8 Attack trees</a><a class="chip" href="#d9">D9 Trust boundaries</a>
+</div>
+{% set ds = [
+ ("d1","D1-real-system.svg","D1. The real system","Who uses Jatrapath's services and over which link: customers and merchants on the portal, hub PCs uploading files, the finance office signing statements."),
+ ("d2","D2-ca-hierarchy.svg","D2. Two-tier CA hierarchy","The offline Root CA signs only the Issuing CA. The Issuing CA signs every server, hub and signer certificate."),
+ ("d3","D3-lab-topology.svg","D3. Lab topology (Docker)","The containers and networks we built, and which ones can reach each other."),
+ ("d4","D4-mtls-upload-flow.svg","D4. Hub upload with mutual TLS","Step by step: both sides show certificates, the CRL is checked, and only then is the file stored."),
+ ("d5","D5-statement-signing.svg","D5. Signing and checking a COD statement","The finance officer signs with a personal key; the merchant checks the signature and the CRL."),
+ ("d6","D6-attack-tree-portal-cert.svg","D6. Attack tree: fake portal certificate","Ways an attacker could get or abuse a certificate for the portal, and the control that stops each one."),
+ ("d7","D7-attack-tree-forged-statement.svg","D7. Attack tree: forged statement","Ways to make a merchant trust a changed statement, and what blocks each."),
+ ("d8","D8-attack-tree-ai-impersonation.svg","D8. Attack tree: AI impersonation (R13)","An AI-cloned voice or email asking IT to issue a certificate, and the dual-approval control.")] %}
+{% for id, f, t, cap in ds %}
+<div class="card fig" id="{{ id }}">
+  <h2>{{ t }}</h2>
+  <a href="/static/diagrams/{{ f }}" target="_blank"><img src="/static/diagrams/{{ f }}" alt="{{ t }}"></a>
+  <p class="note" style="margin:8px 0 0">{{ cap }}</p>
+</div>
+{% endfor %}
+<div class="card" id="d9">
+  <h2>D9. Trust boundaries and STRIDE (summary table)</h2>
+  <div class="scroll"><table>
+    <tr><th>Boundary (where trust changes)</th><th>STRIDE threat</th><th>Our control</th><th>Test</th></tr>
+    <tr><td>Internet to portal (browser to nginx)</td><td>Spoofing, Information disclosure (fake site, sniffing)</td><td>Server cert from our CA, TLS 1.3, HSTS, HTTP redirect</td><td>E-02 to E-05b, E-26, E-34</td></tr>
+    <tr><td>Internet to portal</td><td>Tampering (downgrade)</td><td>TLS 1.0/1.1 and weak ciphers turned off</td><td>E-20 to E-25</td></tr>
+    <tr><td>Hub PC to upload gateway</td><td>Spoofing (fake hub)</td><td>Mutual TLS, only our hub certificates</td><td>E-08 to E-11, E-43</td></tr>
+    <tr><td>Hub PC to upload gateway</td><td>Elevation (stolen or old cert)</td><td>CRL checked on every connection, expiry checked</td><td>E-13 to E-16, E-35, E-42</td></tr>
+    <tr><td>Finance office to merchant</td><td>Tampering, Repudiation (edited amount)</td><td>PDF signature by the officer's own key</td><td>E-17 to E-19, E-38 to E-40</td></tr>
+    <tr><td>IT staff to Issuing CA</td><td>Spoofing (AI voice / email)</td><td>Two different approvers, log and alert</td><td>E-27 to E-29b</td></tr>
+    <tr><td>Issuing CA to Root CA</td><td>Information disclosure (CA key theft)</td><td>Root kept offline, keys encrypted, not in the web container</td><td>E-01, E-37, E-41</td></tr>
+    <tr><td>Revocation lists</td><td>Denial of service (stale CRL)</td><td>Fail closed and a red warning bar; weekly re-publish</td><td>Live red bar on every page (seen 27 Nov)</td></tr>
+  </table></div>
+  <p class="note">Full details for each test are in the <a href="/test-table">test table</a>.</p>
+</div>
+{% endblock %}

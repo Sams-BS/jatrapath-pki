@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Who uses what - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>Who uses what</h1>
+<p class="lead">Five kinds of people use Jatrapath's systems. Each card shows what they do, which certificate (if any) they need, and what protects them. Click a card for a live check of that certificate.</p>
+<div class="grid">
+{% for key, r in roles.items() %}
+  <a class="tile" href="/portal/{{ key }}">
+    <div class="ico">{{ r.icon|safe }}</div>
+    <h3>{{ r.name }}</h3>
+    <p>{{ r.does }}</p>
+  </a>
+{% endfor %}
+</div>
+{% endblock %}

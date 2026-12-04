@@ -183,8 +183,10 @@ def check_certificate(data: bytes, filename="certificate"):
             explain = "Run ./scripts/publish-crl.sh, then check again (fail-closed, R7)."
         else:
             steps.append((True, "Not revoked", "It is not on our revocation list (CRL)."))
-        if verdict == "good" and days_left(cert) <= 30:
-            verdict, headline = "warn", "Genuine, but expiring soon"
+        left = days_left(cert)
+        if verdict == "good" and left <= 30:
+            level = "CRITICAL" if left <= 7 else ("WARNING" if left <= 14 else "NOTICE")
+            verdict, headline = "warn", f"Genuine, but expires in {left} days ({level})"
             explain = "Renew it now so the hub or service does not stop working (expiry warning, R7)."
     except (RevokedError, _Revoked) as e:
         steps.append((True, "Issued by our CA chain", "It leads up to the Jatrapath Root CA."))
@@ -335,6 +337,10 @@ def lab_certificates():
         r["name"] = dict(r["details"]).get("Name", "?") if r["details"] else "?"
         r["type"] = dict(r["details"]).get("Type", "?") if r["details"] else "?"
         r["until"] = dict(r["details"]).get("Valid until", "?") if r["details"] else "?"
+        try:
+            r["days"] = days_left(load_cert(_read(p)))
+        except Exception:
+            r["days"] = None
         rows.append(r)
     return rows
 

@@ -12,7 +12,7 @@
   <table>
     <tr><th>File</th><th></th></tr>
     {% for f in files %}
-    <tr><td class="mono">{{ f }}</td><td style="text-align:right"><a class="btn small" href="/merchant?check={{ f }}">Check</a></td></tr>
+    <tr><td class="mono">{{ f }}</td><td style="text-align:right"><a class="btn small ghost" href="/statements/{{ f }}">Download</a> <a class="btn small" href="/merchant?check={{ f }}">Check</a></td></tr>
     {% endfor %}
   </table>
   <p class="note">The lab samples include a genuine statement, a forged copy (amount changed), and one signed by an officer whose key was revoked.</p>

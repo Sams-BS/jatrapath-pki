@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }} - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<p class="note"><a href="/portals">&larr; All roles</a></p>
+<h1>{{ r.icon|safe }} {{ r.name }}</h1>
+<p class="lead">{{ r.who }}</p>
+<div class="grid">
+  <div class="card" style="margin:0"><h2>What they do</h2><p style="margin:0">{{ r.does }}</p></div>
+  <div class="card" style="margin:0"><h2>Certificate</h2><p style="margin:0">{{ r.cert }}</p></div>
+  <div class="card" style="margin:0"><h2>What protects them</h2><p style="margin:0">{{ r.protects }}</p></div>
+</div>
+{% if cert %}
+<h2>Live check of {{ r.certfile.split('/')[-1] }}</h2>
+{% set result = cert %}{% include "_result.html" %}
+{% endif %}
+<div class="card"><h2>Go to</h2>{% for t, u in r.links %}<a class="btn small" style="margin-right:8px" href="{{ u }}">{{ t }}</a>{% endfor %}</div>
+{% endblock %}

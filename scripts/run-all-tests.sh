@@ -93,6 +93,10 @@ BEFORE=$(find hub-inbox -type f 2>/dev/null | wc -l); upload hub-khl >/dev/null;
 result E-42 "Refused upload (revoked hub) stores nothing" "NOTHING-STORED" "$([ "$BEFORE" = "$AFTER" ] && echo NOTHING-STORED || echo "STORED $BEFORE -> $AFTER")"
 OUT=$(upload hub-ctg); AFTER2=$(find hub-inbox -type f 2>/dev/null | wc -l)
 result E-43 "Accepted upload (valid hub) is stored"     "ACCEPTED: stored" "$OUT (files: $AFTER -> $AFTER2)"
+PAGES="/ /merchant /verify /hubs /certificates /tests /how-it-works /portals /portal/hub /diagrams /evidence /test-table /report"
+CODES=$(run "for p in $PAGES; do curl -s -o /dev/null -w '%{http_code} ' --cacert /lab/root.crt https://portal.jatrapath.test\$p; done")
+NOT_OK=$(echo "$CODES" | tr ' ' '\n' | grep -v '^200$' | grep -c . || true)
+result E-44 "Every website page opens (13 pages)"       "pages not OK: 0" "pages not OK: $NOT_OK (codes: $CODES)"
 
 echo "--- Downgrade (R5) ---"
 result E-20 "TLS 1.0 refused"                          "alert protocol version" "$(tls '-tls1 -cipher DEFAULT:@SECLEVEL=0')"

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Evidence gallery - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>Evidence gallery</h1>
+<p class="lead">One card for every piece of evidence in the report. When you save a screenshot as <code>evidence/screenshots/E-01.png</code> (same name as the card), it shows up here by itself. Cards without a picture show the exact command to run for that screenshot.</p>
+
+<div class="pill-row" style="margin-bottom:18px">
+  <div class="stat"><b style="color:var(--green)">{{ have }}</b><span>screenshots added</span></div>
+  <div class="stat"><b>{{ items|length + web|length }}</b><span>evidence cards {% if cat %}(filtered){% endif %}</span></div>
+  <div class="stat"><b class="mono" style="font-size:15px;padding-top:6px">{{ run_name or 'no run yet' }}</b><span>results come from this test run</span></div>
+</div>
+
+<div class="filters">
+  <a href="/evidence" class="chip {{ 'on' if not cat }}">All</a>
+  {% for c in cats %}<a href="/evidence?cat={{ c|urlencode }}" class="chip {{ 'on' if cat == c }}">{{ c }}</a>{% endfor %}
+</div>
+
+<div class="gallery">
+{% for e in items %}
+  <div class="ev">
+    <div class="ev-top"><span class="mono"><b>{{ e.id }}</b></span>
+      <span class="badge {{ 'b-good' if e.result=='PASS' else ('b-bad' if e.result=='FAIL' else 'b-grey') }}">{{ e.result or 'not run' }}</span></div>
+    {% if e.shot %}<a href="/evidence/img/{{ e.shot }}" target="_blank"><img src="/evidence/img/{{ e.shot }}" alt="{{ e.id }} screenshot"></a>
+    {% else %}<div class="noshot"><b>No screenshot yet.</b> Run this in the project folder, then save the picture as <code>{{ e.id }}.png</code>:
+      <pre>{{ e.how }}</pre></div>{% endif %}
+    <p class="ev-what">{{ e.plain }}</p>
+    <p class="note" style="margin:0">Expect: <span class="mono">{{ e.expected }}</span><br>{{ e.category }} · {{ e.req }} · {{ e.threat }} {{ threats.get(e.threat, '') }}</p>
+  </div>
+{% endfor %}
+</div>
+
+{% if not cat %}
+<h1 style="font-size:22px;margin-top:30px">Website screenshots (W-01 to W-08)</h1>
+<p class="lead">Take these in the lab browser at <b>http://localhost:5800</b>. Save them as <code>W-01.png</code> and so on.</p>
+<div class="gallery">
+{% for w in web %}
+  <div class="ev">
+    <div class="ev-top"><span class="mono"><b>{{ w.id }}</b></span>{% if w.shot %}<span class="badge b-good">added</span>{% else %}<span class="badge b-grey">to do</span>{% endif %}</div>
+    {% if w.shot %}<a href="/evidence/img/{{ w.shot }}" target="_blank"><img src="/evidence/img/{{ w.shot }}" alt="{{ w.id }}"></a>
+    {% else %}<div class="noshot">Open <span class="mono">https://portal.jatrapath.test{{ w.page }}</span> in the lab browser and take the screenshot.</div>{% endif %}
+    <p class="ev-what">{{ w.title }}</p>
+  </div>
+{% endfor %}
+</div>
+{% endif %}
+<p class="note">Never take a screenshot that shows a private key, a <code>private</code> folder listing with file contents, or a passphrase.</p>
+{% endblock %}

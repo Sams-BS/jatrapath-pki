@@ -28,4 +28,21 @@
     <tr><td>5. Is the signer a finance officer with a document-signing certificate?</td><td>5. Does it expire within 30 days? (warning)</td></tr>
   </table>
 </div>
+<div class="card">
+  <h2>Why does one changed digit break the signature? (try it)</h2>
+  <p>A signature locks the <b>fingerprint</b> (SHA-256 hash) of the document. Change one character below and watch the fingerprint change completely. The signature no longer matches, so the checker says FORGED.</p>
+  <div class="grid" style="margin:0">
+    <div><b>Original statement line</b><br><input id="t1" style="width:100%;padding:8px" value="Merchant: Rangdhonu Fashion House | COD total: 48,250 BDT">
+      <p class="note" style="margin:6px 0 2px">Fingerprint:</p><div class="hash" id="h1"></div></div>
+    <div><b>Edit this copy (try 48,250 to 84,250)</b><br><input id="t2" style="width:100%;padding:8px" value="Merchant: Rangdhonu Fashion House | COD total: 48,250 BDT">
+      <p class="note" style="margin:6px 0 2px">Fingerprint:</p><div class="hash" id="h2"></div></div>
+  </div>
+  <p id="cmp" style="font-weight:700;margin:12px 0 0"></p>
+</div>
+<script>
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function upd(){const a=await sha(t1.value),b=await sha(t2.value);h1.textContent=a;h2.textContent=b;
+ cmp.textContent=a===b?"Fingerprints match: signature still valid.":"Fingerprints differ: signature broken, document was changed.";cmp.style.color=a===b?"var(--green)":"var(--red)";}
+if(window.crypto&&crypto.subtle){t1.oninput=t2.oninput=upd;upd();}else{cmp.textContent="This demo needs the HTTPS page.";}
+</script>
 {% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Test table (A7) - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>Test table (A7)</h1>
+<p class="lead">Every test in one table: which requirement it covers, which threat it answers, what we expected and what really happened in the latest run ({{ run_name or 'no run yet' }}). You can copy this table into the report.</p>
+<div class="card scroll">
+<table class="small">
+  <tr><th>ID</th><th>Req.</th><th>Threat</th><th>Test (what it proves)</th><th>Expected</th><th>Observed</th><th>Evidence</th></tr>
+  {% for r in rows %}
+  <tr><td class="mono">{{ r.id }}</td><td>{{ r.req }}</td><td title="{{ r.threat_name }}">{{ r.threat }}<br><span class="note">{{ r.threat_name }}</span></td>
+      <td>{{ r.plain }}</td><td class="mono" style="font-size:12px">{{ r.expected }}</td>
+      <td><span class="badge {{ 'b-good' if r.result=='PASS' else ('b-bad' if r.result=='FAIL' else 'b-grey') }}">{{ r.result }}</span></td>
+      <td>{% if r.shot %}<a href="/evidence/img/{{ r.shot }}" target="_blank">{{ r.shot }}</a>{% else %}<a href="/evidence?cat={{ r.category|urlencode }}">to take</a>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

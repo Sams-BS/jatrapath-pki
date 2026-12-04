@@ -32,6 +32,7 @@ services:
       - ./statements:/lab/statements:ro
       - ./logs:/lab/logs:ro
       - ./evidence:/lab/evidence:ro
+      - ./docs:/lab/docs:ro
       - ./hub-inbox:/data/inbox
     # Hide every private key folder from the website (empty folders on top)
     tmpfs:

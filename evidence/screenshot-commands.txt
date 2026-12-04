@@ -1,0 +1,285 @@
+JATRAPATH - SCREENSHOT COMMANDS
+============================================================
+How to use this file:
+  1. In the Ubuntu terminal type:  cd ~/jatrapath-pki
+  2. For E-17, E-18 and E-19 only, first type:  source .venv/bin/activate
+  3. Copy ONE command below (select it, Ctrl+C), paste it in the terminal
+     (right-click or Ctrl+Shift+V) and press Enter.
+  4. Check the output shows the 'Expect' words.
+  5. Win+Shift+S, drag around the command AND its output, save as the
+     exact ID (for example E-01.png) in evidence/screenshots.
+
+[MUST] = take this one for sure. The others are nice to have.
+Never screenshot a passphrase, a .key file, or the inside of a private folder.
+E-35 changes the lab (it revokes a hub). Do it LAST, only by following
+Finish-Up Steps step 10.
+
+------------------------------------------------------------
+E-01  [MUST]  The Issuing CA really was signed by our Root CA
+Expect: issuing.crt: OK
+
+    openssl verify -CAfile ca/root/root.crt ca/issuing/issuing.crt
+
+------------------------------------------------------------
+E-02  [MUST]  The website certificate is valid for portal.jatrapath.test
+Expect: server.crt: OK
+
+    openssl verify -CAfile ca/root/root.crt -untrusted ca/issuing/issuing.crt -purpose sslserver -verify_hostname portal.jatrapath.test certs/server/server.crt
+
+------------------------------------------------------------
+E-03    The portal loads over HTTPS
+Expect: page HTML with 'Customer Portal'
+
+    docker compose exec client curl -s --cacert /lab/root.crt https://portal.jatrapath.test | head -20
+
+------------------------------------------------------------
+E-04  [MUST]  TLS 1.3 is used
+Expect: SSL connection using TLSv1.3
+
+    docker compose exec client curl -sv --cacert /lab/root.crt https://portal.jatrapath.test -o /dev/null
+
+------------------------------------------------------------
+E-05a  [MUST]  Plain HTTP is redirected to HTTPS
+Expect: HTTP/1.1 301 Moved Permanently
+
+    docker compose exec client curl -sI http://portal.jatrapath.test
+
+------------------------------------------------------------
+E-05b  [MUST]  HSTS header is sent
+Expect: Strict-Transport-Security: max-age=31536000
+
+    docker compose exec client curl -sI --cacert /lab/root.crt https://portal.jatrapath.test
+
+------------------------------------------------------------
+E-06  [MUST]  A visitor that does not trust our root gets an error
+Expect: unable to get local issuer certificate
+
+    docker compose exec client curl -sS https://portal.jatrapath.test
+
+------------------------------------------------------------
+E-07    The hub certificate is valid for client use
+Expect: hub-ctg.crt: OK
+
+    openssl verify -CAfile ca/root/root.crt -untrusted ca/issuing/issuing.crt -purpose sslclient certs/hubs/hub-ctg.crt
+
+------------------------------------------------------------
+E-08  [MUST]  A hub with a valid certificate is accepted
+Expect: ACCEPTED: upload from CN=hub-ctg...
+
+    docker compose exec client curl -s --cacert /lab/root.crt --cert /lab/hubs/hub-ctg.crt --key /lab/hubs/private/hub-ctg.key https://upload.jatrapath.test/upload
+
+------------------------------------------------------------
+E-09  [MUST]  An upload with no certificate is refused
+Expect: REFUSED: NONE (403)
+
+    docker compose exec client curl -s --cacert /lab/root.crt https://upload.jatrapath.test/upload
+
+------------------------------------------------------------
+E-10  [MUST]  A hub certificate from a fake (rogue) CA is refused
+Expect: 400 The SSL certificate error
+
+    docker compose exec client curl -s --cacert /lab/root.crt --cert /lab/rogue/rogue-hub.crt --key /lab/rogue/private/rogue-hub.key https://upload.jatrapath.test/upload
+
+------------------------------------------------------------
+E-11  [MUST]  A website certificate cannot be used to upload as a hub
+Expect: 400 The SSL certificate error
+
+    docker compose exec client curl -s --cacert /lab/root.crt --cert /lab/server/server.crt --key /lab/server/private/server.key https://upload.jatrapath.test/upload
+
+------------------------------------------------------------
+E-13  [MUST]  An expired hub certificate is refused
+Expect: 400 The SSL certificate error
+
+    docker compose exec client curl -s --cacert /lab/root.crt --cert /lab/hubs/hub-old.crt --key /lab/hubs/private/hub-old.key https://upload.jatrapath.test/upload
+
+------------------------------------------------------------
+E-14  [MUST]  A revoked hub certificate is refused
+Expect: 400 The SSL certificate error
+
+    docker compose exec client curl -s --cacert /lab/root.crt --cert /lab/hubs/hub-khl.crt --key /lab/hubs/private/hub-khl.key https://upload.jatrapath.test/upload
+
+------------------------------------------------------------
+E-15  [MUST]  Every refusal is written to the log with its reason
+Expect: verify=FAILED:certificate revoked / has expired
+
+    tail -6 logs/upload.log   (or the Hub uploads page)
+
+------------------------------------------------------------
+E-16  [MUST]  An expiry warning is raised before a certificate runs out
+Expect: WARNING ... hub-syl.crt expires soon
+
+    ./scripts/check-expiry.sh   (or the Security tests page)
+
+------------------------------------------------------------
+E-17  [MUST]  A genuine signed statement verifies
+Expect: INTACT:TRUSTED
+
+    pyhanko sign validate --trust ca/root/root.crt --trust-replace --other-certs ca/issuing/issuing.crt statements/JC-2026-0001-signed.pdf
+
+------------------------------------------------------------
+E-18  [MUST]  An edited (forged) statement fails
+Expect: INVALID
+
+    pyhanko sign validate --trust ca/root/root.crt --trust-replace --other-certs ca/issuing/issuing.crt statements/JC-2026-0001-forged.pdf
+
+------------------------------------------------------------
+E-19  [MUST]  A statement signed with a revoked key is flagged
+Expect: REVOKED ... judged INVALID
+
+    pyhanko sign validate --pretty-print --trust ca/root/root.crt --trust-replace --other-certs ca/issuing/issuing.crt statements/JC-2026-0002-karim.pdf
+
+------------------------------------------------------------
+E-20  [MUST]  Old TLS 1.0 is refused
+Expect: alert protocol version
+
+    docker compose exec client openssl s_client -connect portal.jatrapath.test:443 -tls1 -cipher DEFAULT:@SECLEVEL=0 </dev/null
+
+------------------------------------------------------------
+E-21    Old TLS 1.1 is refused
+Expect: alert protocol version
+
+    docker compose exec client openssl s_client -connect portal.jatrapath.test:443 -tls1_1 -cipher DEFAULT:@SECLEVEL=0 </dev/null
+
+------------------------------------------------------------
+E-22  [MUST]  A cipher without forward secrecy is refused
+Expect: handshake failure
+
+    docker compose exec client openssl s_client -connect portal.jatrapath.test:443 -tls1_2 -cipher AES128-SHA </dev/null
+
+------------------------------------------------------------
+E-23    An old CBC cipher is refused
+Expect: handshake failure
+
+    docker compose exec client openssl s_client -connect portal.jatrapath.test:443 -tls1_2 -cipher ECDHE-ECDSA-AES128-SHA </dev/null
+
+------------------------------------------------------------
+E-24    Strong TLS 1.2 still works (for older devices)
+Expect: Verify return code: 0 (ok)
+
+    docker compose exec client openssl s_client -connect portal.jatrapath.test:443 -tls1_2 -cipher ECDHE-ECDSA-AES128-GCM-SHA256 -CAfile /lab/root.crt </dev/null
+
+------------------------------------------------------------
+E-25  [MUST]  A TLS scanner finds nothing below our policy
+Expect: TLS 1 / TLS 1.1 not offered
+
+    less evidence/testssl-portal.txt   (made by run-all-tests.sh --scan)
+
+------------------------------------------------------------
+E-26    Connecting with the wrong host name is refused
+Expect: no alternative certificate subject name matches
+
+    docker compose exec client curl -sS --cacert /lab/root.crt --connect-to wrong.jatrapath.test:443:portal.jatrapath.test:443 https://wrong.jatrapath.test
+
+------------------------------------------------------------
+E-27  [MUST]  A certificate request with only one approver is refused
+Expect: REFUSED: needs 2 different approvers
+
+    ./scripts/ca-request.sh approvals/REQ-001-one-approver.txt
+
+------------------------------------------------------------
+E-28    A certificate request for a name outside our policy is refused
+Expect: REFUSED: name ... not allowed
+
+    ./scripts/ca-request.sh approvals/REQ-002-out-of-policy.txt
+
+------------------------------------------------------------
+E-29  [MUST]  An urgent 'MD on the phone' request without a 2nd approver is refused with an ALERT
+Expect: REFUSED ... ALERT: refused CA request
+
+    ./scripts/ca-request.sh approvals/REQ-003-urgent-call.txt
+
+------------------------------------------------------------
+E-29b    The hub certificate is still valid afterwards (attack failed)
+Expect: hub-ctg.crt: OK
+
+    openssl verify -CAfile ca/root/root.crt -untrusted ca/issuing/issuing.crt -purpose sslclient certs/hubs/hub-ctg.crt
+
+------------------------------------------------------------
+E-32  [MUST]  One script runs every test and saves the result
+Expect: RESULT: 40 passed, 0 failed
+
+    ./scripts/run-all-tests.sh --scan
+
+------------------------------------------------------------
+E-33  [MUST]  A hub (client) certificate cannot be used as a website certificate
+Expect: unsuitable certificate purpose
+
+    openssl verify -CAfile ca/root/root.crt -untrusted ca/issuing/issuing.crt -purpose sslserver certs/hubs/hub-ctg.crt
+
+------------------------------------------------------------
+E-34    A network sniffer sees only encrypted data
+Expect: ENCRYPTED (in the test run)
+
+    ./scripts/run-all-tests.sh   (look at the E-34 line)
+
+------------------------------------------------------------
+E-35    Live revoke: a working hub is revoked, then refused
+Expect: 200 before, 400 after
+
+    Finish-Up Steps doc, step 10 (Rajshahi hub)
+
+------------------------------------------------------------
+E-36    Details and fingerprints of every certificate (no keys)
+Expect: Saved to evidence/cert-details.txt
+
+    ./scripts/cert-details.sh
+
+------------------------------------------------------------
+E-37  [MUST]  No private key is saved in Git
+Expect: PASS E-37
+
+    ./scripts/run-all-tests.sh   (look at the E-37 line)
+
+------------------------------------------------------------
+E-38  [MUST]  The website says GENUINE for the real statement
+Expect: Green: GENUINE
+
+    Lab browser: Merchants page, Check JC-2026-0001-signed.pdf
+
+------------------------------------------------------------
+E-39  [MUST]  The website says FORGED for the edited statement
+Expect: Red: FORGED / EDITED
+
+    Lab browser: Merchants page, Check JC-2026-0001-forged.pdf
+
+------------------------------------------------------------
+E-40  [MUST]  The website flags the revoked signer
+Expect: Red: SIGNER REVOKED
+
+    Lab browser: Merchants page, Check JC-2026-0002-karim.pdf
+
+------------------------------------------------------------
+E-41  [MUST]  The website container cannot see any private key
+Expect: 0
+
+    docker compose exec web sh -c 'find /lab /app -type f -name "*.key" | wc -l'
+
+------------------------------------------------------------
+E-42    A refused upload stores nothing
+Expect: NOTHING-STORED
+
+    Lab browser: Hub uploads page after the hub-khl upload (no new file)
+
+------------------------------------------------------------
+E-43    An accepted upload is stored
+Expect: ACCEPTED: stored ...
+
+    Lab browser: Hub uploads page, 'Files received from hubs'
+
+------------------------------------------------------------
+E-44    Every page of the website opens
+Expect: pages not OK: 0
+
+    ./scripts/run-all-tests.sh   (look at the E-44 line)
+
+------------------------------------------------------------
+WEBSITE SCREENSHOTS (take these in the lab browser, http://localhost:5800)
+
+W-01  [MUST]  Home page with the TLS 1.3 box   ->  page: /
+W-02  [MUST]  Padlock: certificate chain in the lab browser   ->  page: / (click the padlock)
+W-03  [MUST]  Check a document: GENUINE result   ->  page: /merchant?check=JC-2026-0001-signed.pdf
+W-04  [MUST]  Check a document: FORGED result   ->  page: /merchant?check=JC-2026-0001-forged.pdf
+W-05  [MUST]  Hub uploads: accepted and refused attempts   ->  page: /hubs
+W-06  [MUST]  Certificates: chain and all certificate statuses   ->  page: /certificates
+W-07  [MUST]  Security tests: all categories Met   ->  page: /tests
+W-08  [MUST]  Diagrams page   ->  page: /diagrams

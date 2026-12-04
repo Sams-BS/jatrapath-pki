@@ -1,7 +1,7 @@
 
- Start 2026-12-01 18:52:02        -->> 172.19.0.4:443 (portal.jatrapath.test) <<--
+ Start 2026-12-04 18:21:03        -->> 172.19.0.2:443 (portal.jatrapath.test) <<--
 
- rDNS (172.19.0.4):      jatrapath-pki-server-1.jatrapath-pki_labnet.
+ rDNS (172.19.0.2):      jatrapath-pki-server-1.jatrapath-pki_labnet.
  Service detected:       HTTP
 
  Testing protocols via sockets except NPN+ALPN 
@@ -16,4 +16,4 @@
  ALPN/HTTP2 http/1.1 (offered)
 
 
- Done 2026-12-01 18:52:05 [   5s] -->> 172.19.0.4:443 (portal.jatrapath.test) <<--
+ Done 2026-12-04 18:21:06 [   5s] -->> 172.19.0.2:443 (portal.jatrapath.test) <<--

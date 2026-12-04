@@ -3,6 +3,7 @@
 {% block body %}
 <h1>Security tests</h1>
 <p class="lead">The results of <code>./scripts/run-all-tests.sh</code>, grouped into the test categories the project brief asks for (Section 7), plus live checks the website runs right now.</p>
+<p class="note">Want every test in one table with threats and expected results? See the <a href="/test-table">test table (A7)</a>. Screenshots for each test are in the <a href="/evidence">evidence gallery</a>.</p>
 
 {% if run_name %}
 <div class="pill-row" style="margin-bottom:18px">
@@ -51,6 +52,7 @@
     {% set warn = certs|selectattr('verdict','equalto','warn')|list %}
     {% if warn %}{% for c in warn %}<p style="margin:4px 0"><span class="badge b-warn">WARNING</span> {{ c.name }} expires {{ c.until }} - renew it</p>{% endfor %}
     {% else %}<p class="note">No certificate expires in the next 30 days.</p>{% endif %}
+    <p class="note">Levels: NOTICE at 30 days left, WARNING at 14, CRITICAL at 7.</p>
   </div>
 </div>
 

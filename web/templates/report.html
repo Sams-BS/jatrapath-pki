@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Report - Jatrapath Courier (Lab){% endblock %}
+{% block body %}
+<h1>Project report</h1>
+{% if missing %}
+<div class="card warnbox"><h2>No report file yet</h2><p>Put the report as <code>docs/report.md</code> in the project folder, then reload this page.</p></div>
+{% else %}
+<p class="lead">Read straight from <code>docs/report.md</code>. Replace that file with your final wording and this page updates on reload. Law and ethics are sections <a href="#s11">11</a> and <a href="#s12">12</a>.</p>
+<div class="report">
+  <aside class="side">
+    {% for s in sections %}<a href="#{{ s.id }}">{{ s.title }}</a>{% endfor %}
+  </aside>
+  <div>
+    {% for s in sections %}
+    <section class="card prose" id="{{ s.id }}"><h2>{{ s.title }}</h2>{{ s.html|safe }}</section>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

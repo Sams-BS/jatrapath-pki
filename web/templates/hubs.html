@@ -10,6 +10,16 @@
 </div>
 
 <div class="card">
+  <h2>Hub network (live certificate status)</h2>
+  <div class="scroll"><table>
+    <tr><th>Hub</th><th>Certificate</th><th>Valid until</th><th>Can upload?</th></tr>
+    {% for h in network %}<tr><td>{{ h.city }}</td><td class="mono">{{ h.name }}</td><td class="mono">{{ h.until }}</td>
+      <td><span class="badge {{ 'b-good' if h.verdict=='good' else ('b-warn' if h.verdict=='warn' else 'b-bad') }}">{{ 'Yes' if h.verdict!='bad' else 'No' }}</span> <span class="note">{{ h.headline }}</span></td></tr>{% endfor %}
+  </table></div>
+  <p class="note">Worked out right now from each hub's certificate and the revocation list. A warning means it still works but must be renewed soon.</p>
+</div>
+
+<div class="card">
   <h2>Latest upload attempts</h2>
   {% if log %}
   <div class="scroll"><table>

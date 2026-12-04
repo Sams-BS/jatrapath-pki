@@ -15,11 +15,25 @@
     <a href="/verify" class="{{ 'on' if nav.startswith('/verify') }}">Check a document</a>
     <a href="/hubs" class="{{ 'on' if nav.startswith('/hubs') }}">Hub uploads</a>
     <a href="/certificates" class="{{ 'on' if nav.startswith('/certificates') }}">Certificates</a>
-    <a href="/tests" class="{{ 'on' if nav.startswith('/tests') }}">Security tests</a>
+    <a href="/tests" class="{{ 'on' if nav == '/tests' }}">Security tests</a>
     <a href="/how-it-works" class="{{ 'on' if nav.startswith('/how') }}">How it works</a>
   </nav>
 </div></div>
-<div class="labbar"><div class="wrap">University lab system (CSE487). Every name, parcel and amount here is fake. Only <b>.test</b> names are used.</div></div>
+<div class="statusbar"><div class="wrap">
+  <span><span class="dot off"></span>Root CA: offline</span>
+  <span><span class="dot"></span>Issuing CA: online</span>
+  <span><span class="dot {{ '' if tls_now == 'TLSv1.3' else 'off' }}"></span>{{ (tls_now or 'TLS').replace('TLSv', 'TLS ') }} + HSTS</span>
+  <span><span class="dot"></span>Hub uploads: certificate required</span>
+  <span><span class="dot {{ '' if crl_ok else 'bad' }}"></span>Revocation lists: {{ 'up to date' if crl_ok else 'OUT OF DATE' }}</span>
+</div></div>
+<div class="labbar"><div class="wrap labrow"><span>University lab system (CSE487). Every name, parcel and amount here is fake. Only <b>.test</b> names are used.</span>
+  <span class="projnav">Project:
+    <a href="/portals" class="{{ 'on' if nav.startswith('/portal') }}">Who uses what</a>
+    <a href="/diagrams" class="{{ 'on' if nav.startswith('/diagrams') }}">Diagrams</a>
+    <a href="/evidence" class="{{ 'on' if nav.startswith('/evidence') }}">Evidence</a>
+    <a href="/test-table" class="{{ 'on' if nav.startswith('/test-table') }}">Test table</a>
+    <a href="/report" class="{{ 'on' if nav.startswith('/report') }}">Report</a>
+  </span></div></div>
 {% if not crl_ok %}
 <div class="crlbar"><div class="wrap"><b>Revocation list out of date.</b> Uploads and signature checks fail closed until someone runs <code style="background:rgba(255,255,255,.2);color:#fff">./scripts/publish-crl.sh</code>.</div></div>
 {% endif %}

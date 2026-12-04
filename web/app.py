@@ -6,10 +6,12 @@ All data is fake. University lab system.
 """
 import datetime as dt
 import glob
+import html as _html
 import os
 import re
 
-from flask import Flask, abort, redirect, render_template, request
+from flask import Flask, abort, redirect, render_template, request, send_from_directory
+import markdown as md
 
 import checks
 
@@ -19,57 +21,19 @@ app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024   # 10 MB upload limit
 LAB = checks.LAB
 INBOX = os.environ.get("INBOX_DIR", "/data/inbox")
 
-# What each test proves, in plain words, and which teacher category it counts for
-TESTS = {
-    "E-01": ("Chain and trust", "R4", "The Issuing CA really was signed by our Root CA"),
-    "E-02": ("Chain and trust", "R4", "The website certificate is valid for portal.jatrapath.test"),
-    "E-06": ("Chain and trust", "R4", "A visitor that does not trust our root gets an error (untrusted chain)"),
-    "E-26": ("Chain and trust", "R3", "Connecting with the wrong host name is refused"),
-    "E-10": ("Chain and trust", "R6", "A hub certificate from a fake (rogue) CA is refused"),
-    "E-27": ("Wrong issuance", "R4", "A certificate request with only one approver is refused"),
-    "E-28": ("Wrong issuance", "R4", "A certificate request for a name outside our policy is refused"),
-    "E-33": ("Wrong issuance", "R4", "A hub (client) certificate cannot be used as a website certificate"),
-    "E-11": ("Wrong issuance", "R6", "A website certificate cannot be used to upload as a hub (wrong type)"),
-    "E-13": ("Expiry and revocation", "R6", "An expired hub certificate is refused"),
-    "E-14": ("Expiry and revocation", "R7", "A revoked hub certificate is refused"),
-    "E-15": ("Expiry and revocation", "R6", "Every refusal is written to the log with its reason"),
-    "E-16": ("Expiry and revocation", "R7", "An expiry warning is raised before a certificate runs out"),
-    "E-35": ("Expiry and revocation", "R7", "Live revoke: a working hub is revoked, then refused"),
-    "E-20": ("Downgrade", "R5", "Old TLS 1.0 is refused"),
-    "E-21": ("Downgrade", "R5", "Old TLS 1.1 is refused"),
-    "E-22": ("Downgrade", "R5", "A cipher without forward secrecy is refused"),
-    "E-23": ("Downgrade", "R5", "An old CBC cipher is refused"),
-    "E-24": ("Downgrade", "R5", "Strong TLS 1.2 still works (for older devices)"),
-    "E-25": ("Downgrade", "R5", "A TLS scanner finds nothing below our policy"),
-    "E-17": ("Report signing", "R8", "A genuine signed statement verifies"),
-    "E-18": ("Report signing", "R8", "An edited (forged) statement fails"),
-    "E-19": ("Report signing", "R8", "A statement signed with a revoked key is flagged"),
-    "E-38": ("Report signing", "R8", "The website says GENUINE for the real statement"),
-    "E-39": ("Report signing", "R8", "The website says FORGED for the edited statement"),
-    "E-40": ("Report signing", "R8", "The website flags the revoked signer"),
-    "E-29": ("AI-driven threat", "R13", "An urgent 'MD on the phone' request without a 2nd approver is refused with an ALERT"),
-    "E-29b": ("AI-driven threat", "R13", "The hub certificate is still valid afterwards (attack failed)"),
-    "E-03": ("HTTPS website", "R5", "The portal loads over HTTPS"),
-    "E-04": ("HTTPS website", "R5", "TLS 1.3 is used"),
-    "E-05a": ("HTTPS website", "R5", "Plain HTTP is redirected to HTTPS"),
-    "E-05b": ("HTTPS website", "R5", "HSTS header is sent"),
-    "E-34": ("HTTPS website", "R5", "A network sniffer sees only encrypted data"),
-    "E-07": ("Hub uploads", "R6", "The hub certificate is valid for client use"),
-    "E-08": ("Hub uploads", "R6", "A hub with a valid certificate is accepted"),
-    "E-09": ("Hub uploads", "R6", "An upload with no certificate is refused"),
-    "E-42": ("Hub uploads", "R6", "A refused upload stores nothing"),
-    "E-43": ("Hub uploads", "R6", "An accepted upload is stored"),
-    "E-37": ("Key protection", "R9", "No private key is saved in Git"),
-    "E-41": ("Key protection", "R9", "The website container cannot see any private key"),
-}
-CATEGORY_MINIMUM = {"Chain and trust": 3, "Wrong issuance": 2, "Expiry and revocation": 3,
-                    "Downgrade": 2, "Report signing": 2, "AI-driven threat": 1}
-CATEGORY_ORDER = list(CATEGORY_MINIMUM) + ["HTTPS website", "Hub uploads", "Key protection", "Other"]
+import evidence
+
+TESTS = {k: (v["category"], v["req"], v["plain"]) for k, v in evidence.BY_ID.items()}
+CATEGORY_MINIMUM = evidence.CATEGORY_MINIMUM
+CATEGORY_ORDER = evidence.CATEGORY_ORDER
+SHOTS = f"{LAB}/evidence/screenshots"
+DOCS = f"{LAB}/docs"
 
 
 @app.context_processor
 def everywhere():
-    return dict(crl_rows=checks.crl_status(), crl_ok=checks.crls_fresh(), nav=request.path)
+    return dict(crl_rows=checks.crl_status(), crl_ok=checks.crls_fresh(), nav=request.path,
+                tls_now=request.headers.get("X-TLS-Protocol", ""))
 
 
 def tls_info():
@@ -185,7 +149,7 @@ def inbox_files():
 
 @app.route("/hubs")
 def hubs():
-    return render_template("hubs.html", log=upload_log(), inbox=inbox_files())
+    return render_template("hubs.html", log=upload_log(), inbox=inbox_files(), network=hub_network())
 
 
 @app.route("/hub-upload", methods=["GET", "POST"])
@@ -257,6 +221,141 @@ def tests():
     return render_template("tests.html", run_name=run_name, groups=groups, total_pass=total_pass,
                            total_fail=total_fail, certs=checks.lab_certificates(), issuance=issuance_log(),
                            uploads=upload_log(6))
+
+
+# ------------------------------------------------------------------ extra pages
+def screenshot_for(eid):
+    for ext in ("png", "jpg", "jpeg"):
+        name = f"{eid}.{ext}"
+        if os.path.exists(f"{SHOTS}/{name}"):
+            return name
+    return None
+
+
+@app.route("/evidence/img/<name>")
+def evidence_img(name):
+    if not re.fullmatch(r"[EW]-\w+\.(png|jpe?g)", name):
+        abort(404)
+    return send_from_directory(SHOTS, name)
+
+
+def run_results():
+    run_name, rows = latest_test_run()
+    return run_name, {r["id"]: r["result"] for r in rows}
+
+
+@app.route("/evidence")
+def evidence_gallery():
+    run_name, results = run_results()
+    cat = request.args.get("cat")
+    items = []
+    for i in evidence.ITEMS:
+        e = dict(evidence.BY_ID[i[0]])
+        if cat and e["category"] != cat:
+            continue
+        e["shot"] = screenshot_for(e["id"])
+        e["result"] = results.get(e["id"])
+        items.append(e)
+    web = [dict(id=w[0], title=w[1], page=w[2], shot=screenshot_for(w[0])) for w in evidence.WEB_SHOTS]
+    have = sum(1 for e in items if e["shot"]) + sum(1 for w in web if w["shot"])
+    cats = [c for c in evidence.CATEGORY_ORDER if any(x[1] == c for x in evidence.ITEMS)]
+    return render_template("evidence.html", items=items, web=web, cats=cats, cat=cat, have=have,
+                           run_name=run_name, threats=evidence.THREATS)
+
+
+@app.route("/test-table")
+def test_table():
+    run_name, results = run_results()
+    rows = []
+    for i in evidence.ITEMS:
+        e = dict(evidence.BY_ID[i[0]])
+        e["result"] = results.get(e["id"], "not run")
+        e["shot"] = screenshot_for(e["id"])
+        e["threat_name"] = evidence.THREATS.get(e["threat"], "")
+        rows.append(e)
+    return render_template("test_table.html", rows=rows, run_name=run_name)
+
+
+@app.route("/diagrams")
+def diagrams():
+    return render_template("diagrams.html")
+
+
+@app.route("/report")
+def report():
+    path = f"{DOCS}/report.md"
+    if not os.path.exists(path):
+        return render_template("report.html", sections=[], missing=True)
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    parts = re.split(r"(?m)^## ", text)
+    sections = []
+    for p in parts[1:]:
+        title, _, body = p.partition("\n")
+        sid = "s" + (re.match(r"(\d+)", title).group(1) if re.match(r"(\d+)", title) else str(len(sections) + 1))
+        body_html = md.markdown(body, extensions=["tables"])
+        sections.append(dict(id=sid, title=title.strip(), html=body_html))
+    return render_template("report.html", sections=sections, missing=False)
+
+
+ROLES = {
+    "customer": dict(name="Customer", who="Tanvir (synthetic)", icon="&#128100;",
+                     does="Tracks parcels on the portal.", cert="None needed. Trusts the portal's server certificate.",
+                     protects="HTTPS with TLS 1.3, HSTS, no old TLS (R5).",
+                     links=[("Home: track a parcel", "/"), ("How it works", "/how-it-works")], certfile="certs/server/server.crt"),
+    "merchant": dict(name="Merchant", who="Rangdhonu Fashion House (synthetic)", icon="&#128717;",
+                     does="Receives signed COD settlement statements and checks them.",
+                     cert="None needed. Checks the finance officer's signature.",
+                     protects="Digital signatures on statements (R8).",
+                     links=[("My statements", "/merchant"), ("Check a document", "/verify")], certfile="certs/signers/fo-rahim.crt"),
+    "hub": dict(name="Hub staff", who="Chattogram hub PC", icon="&#128666;",
+                does="Uploads the day's delivery files to head office.",
+                cert="hub-ctg.crt (hub client certificate, 1 year).",
+                protects="Mutual TLS: no valid certificate, no upload (R6, R7).",
+                links=[("Hub uploads", "/hubs"), ("Diagram D4", "/diagrams#d4")], certfile="certs/hubs/hub-ctg.crt"),
+    "finance": dict(name="Finance officer", who="fo-rahim (Finance Officer)", icon="&#9997;",
+                    does="Signs COD statements with a personal document-signing key (pyHanko, on the officer's own machine).",
+                    cert="fo-rahim.crt (document signing, 730 days). The key never goes on this website.",
+                    protects="Signatures that break on any edit; revocation if a key is stolen (R8, R9).",
+                    links=[("Statements", "/merchant"), ("Diagram D5", "/diagrams#d5")], certfile="certs/signers/fo-rahim.crt"),
+    "admin": dict(name="IT / PKI officer", who="it-officer-1 and it-officer-2", icon="&#128273;",
+                  does="Issues and revokes certificates (two approvers), publishes CRLs, watches expiry and logs.",
+                  cert="Uses the Issuing CA through scripts/ca-request.sh. The root stays offline.",
+                  protects="Dual approval, alerts, offline root, fail-closed CRL (R4, R7, R13).",
+                  links=[("Certificates", "/certificates"), ("Security tests", "/tests"), ("Evidence", "/evidence")],
+                  certfile="ca/issuing/issuing.crt"),
+}
+
+
+@app.route("/portals")
+def portals():
+    return render_template("portals.html", roles=ROLES)
+
+
+@app.route("/portal/<role>")
+def portal(role):
+    r = ROLES.get(role) or abort(404)
+    path = r["certfile"].replace("ca/issuing/", "")     # the Issuing CA cert is mounted as /lab/issuing.crt
+    full = f"{LAB}/{path}"
+    cert = checks.check_certificate(open(full, "rb").read(), os.path.basename(full)) if os.path.exists(full) else None
+    return render_template("portal.html", r=r, role=role, cert=cert)
+
+
+@app.route("/statements/<name>")
+def statement_file(name):
+    if name not in statement_files():
+        abort(404)
+    return send_from_directory(f"{LAB}/statements", name, as_attachment=True)
+
+
+def hub_network():
+    cities = {"hub-ctg": "Chattogram", "hub-khl": "Khulna", "hub-syl": "Sylhet", "hub-raj": "Rajshahi", "hub-old": "Old test hub"}
+    rows = []
+    for c in checks.lab_certificates():
+        if c["path"].startswith("certs/hubs/"):
+            key = os.path.basename(c["path"]).replace(".crt", "")
+            rows.append(dict(city=cities.get(key, key), name=c["name"], verdict=c["verdict"], headline=c["headline"], until=c["until"]))
+    return rows
 
 
 @app.route("/health")
