@@ -1,8 +1,18 @@
+# Private keys and passwords: never upload these
 *.key
 *.pem
 *.p12
+*.pfx
 *.srl
-ca/**/private/
+**/private/
 .env
+# Python files made on my PC
+.venv/
+__pycache__/
+*.pyc
+# Files the lab makes while running
 logs/
-.venv/hub-inbox/
+hub-inbox/*
+!hub-inbox/.gitkeep
+# Zip copies
+*.zip
