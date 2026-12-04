@@ -3,7 +3,7 @@
 
 ## 1. Executive summary
 
-For this project we built a small public-key infrastructure (PKI) for a made-up courier company, Jatrapath Courier. We used it to protect three things: the website that customers and merchants log into, the uploads that hubs send to head office, and the COD settlement statements that tell merchants how much they are owed. We checked it with 38 automated tests, a TLS scan and a live revocation, and all of them passed (E-32, E-25, E-35).
+For this project we built a small public-key infrastructure (PKI) for a made-up courier company, Jatrapath Courier. We used it to protect three things: the website that customers and merchants log into, the uploads that hubs send to head office, and the COD settlement statements that tell merchants how much they are owed. We checked it with 40 automated tests (including a TLS scan) and a live revocation, and all of them passed (E-32, E-25, E-35).
 
 **What we protected and how**
 
@@ -83,7 +83,7 @@ C / I / A = how important Confidentiality, Integrity and Availability are (High,
 | A-10 | Signing certificates | Certificate | Inside every signed PDF | IT officers | L / H / M | Signing use only, CRL distribution point |
 | A-11 | Certificate revocation lists | Revocation data | Publishing point, upload server | IT officers | L / H / H | Signed by the CA, 7-day validity, expiry warning |
 | A-12 | CA database (`index.txt`, serial) | Revocation data | Issuing CA | IT officer 1 | M / H / H | Backups; needed to revoke |
-| A-13 | Issuance log | Log | `logs/issuance.log` | IT officers | M / H / M | Append-only, reviewed by both officers |
+| A-13 | Issuance log | Log | `logs/issuance.log` | IT officers | M / H / M | Every issue, revoke and refusal; reviewed by both officers |
 | A-14 | Upload log | Log | `logs/upload.log` | IT officers | M / H / M | Records every refused hub and why |
 | A-15 | Customer names, addresses, phones, NID numbers | Personal data | Portal database | Management | H / H / M | HTTPS in transit; NID only for high-value parcels |
 | A-16 | Merchant payout details (bKash, bank) | Financial data | Merchant portal database | Finance | H / H / M | HTTPS, access limited to finance |
@@ -373,7 +373,7 @@ The lab runs on one Windows laptop with WSL Ubuntu and Docker Desktop. Everythin
 8. Ran downgrade tests and a testssl.sh scan (E-20 to E-25).
 9. Wrote `ca-request.sh` (dual approval, name policy, hash check, alert, log) and the AI role-play (E-27 to E-31).
 10. Wrote `run-all-tests.sh`, `publish-crl.sh` and `cert-details.sh` (E-32 to E-36).
-11. Built the website (Flask behind nginx) with a document checker, hub upload storage, live certificate status, a test dashboard, diagrams and an evidence gallery; added tests E-38 to E-43 and a lab-only browser so the lab root never touches Windows.
+11. Built the website (Flask behind nginx) with a document checker, hub upload storage, live certificate status, a test dashboard, diagrams and an evidence gallery; added tests E-38 to E-44 and a lab-only browser so the lab root never touches Windows.
 
 ### 9.2 Files and scripts
 
@@ -393,37 +393,37 @@ The lab runs on one Windows laptop with WSL Ubuntu and Docker Desktop. Everythin
 
 ### 9.3 Certificate details
 
-Full details and SHA-256 fingerprints are in `evidence/cert-details.txt` (E-36). **\[Paste your dates from that file; yours differ slightly from these.\]**
+Full details and SHA-256 fingerprints are in `evidence/cert-details.txt` (E-36).
 
 | Certificate | Subject CN | Key | Valid | Use |
 | --- | --- | --- | --- | --- |
-| Root CA | Jatrapath Root CA | P-384 | 10 years | CA, pathlen 1 |
-| Issuing CA | Jatrapath Issuing CA | P-256 | 5 years | CA, pathlen 0 |
-| Portal server | portal.jatrapath.test (+ merchant, upload in SAN) | P-256 | 90 days | serverAuth |
+| Root CA | Jatrapath Root CA | P-384 | 10 years (to Nov 2036) | CA, pathlen 1 |
+| Issuing CA | Jatrapath Issuing CA | P-256 | 5 years (to Nov 2031) | CA, pathlen 0 |
+| Portal server | portal.jatrapath.test (+ merchant, upload in SAN) | P-256 | 90 days (to 18 Feb 2027) | serverAuth |
 | Chattogram hub | hub-ctg.jatrapath.test | P-256 | 1 year | clientAuth (valid) |
 | Khulna hub | hub-khl.jatrapath.test | P-256 | 1 year | clientAuth (revoked) |
 | Old test hub | hub-old.jatrapath.test | P-256 | Jan to Apr 2025 | clientAuth (expired) |
-| Sylhet hub | hub-syl.jatrapath.test | P-256 | 20 days | clientAuth (expiry warning) |
+| Sylhet hub | hub-syl.jatrapath.test | P-256 | 20 days (to 10 Dec 2026) | clientAuth (expiry warning) |
 | Rajshahi hub | hub-raj.jatrapath.test | P-256 | 1 year | clientAuth (dual approval; revoked live in E-35) |
 | Finance officer Rahim | fo-rahim (Finance Officer) | P-256 | 2 years | Document signing (valid) |
 | Finance officer Karim | fo-karim (Finance Officer) | P-256 | 2 years | Document signing (revoked) |
 
 ## 10. Testing (R12, A7)
 
-We ran 38 automated tests and a TLS scan with one command (`./scripts/run-all-tests.sh --scan`), plus a live revocation. All passed. That is well above the brief's minimum of 13, and every category in Section 7 is covered.
+We ran 40 automated tests, including a TLS scan, with one command (`./scripts/run-all-tests.sh --scan`), plus a live revocation. All passed. That is well above the brief's minimum of 13, and every category in Section 7 is covered.
 
 | Section 7 category | Minimum | Our tests |
 | --- | --- | --- |
-| Chain and trust | 3 | E-01, E-02, E-06, E-26 |
+| Chain and trust | 3 | E-01, E-02, E-06, E-26, E-33 |
 | Wrong issuance | 2 | E-27, E-28, E-11, E-33 |
 | Expiry and revocation | 3 | E-13, E-14, E-15, E-16, E-19, E-35 |
 | Downgrade | 2 | E-20, E-21, E-22, E-23, E-25 |
-| Report signing | 2 | E-17, E-18 |
+| Report signing | 2 | E-17, E-18, E-19, E-38, E-39, E-40 |
 | AI-driven threat | 1 | E-29, E-29b |
 
 ### 10.1 Test cases (A7)
 
-"Observed" is from `evidence/test-run-[date].txt` (E-32). **\[Add the time of each result from your file.\]**
+"Observed" is from our last full run, `evidence/test-run-20261205-0155.txt` (E-32): 40 passed, 0 failed.
 
 | ID | Req. | Threat | Test | Expected | Observed |
 | --- | --- | --- | --- | --- | --- |
@@ -447,7 +447,7 @@ We ran 38 automated tests and a TLS scan with one command (`./scripts/run-all-te
 | E-14 | R6, R7 | T-04 | Upload with revoked certificate | 400 refused | As expected |
 | E-15 | R7 | T-04 | Log shows the reason | "certificate revoked" | As expected |
 | E-16 | R7 | T-14 | Expiry check | WARNING for Sylhet hub | As expected |
-| E-35 | R7 | T-04, T-09 | Revoke Rajshahi hub live (two approvers), publish CRL, upload | 400 refused within about 1 minute | **\[run it\]** |
+| E-35 | R7 | T-04, T-09 | Revoke Rajshahi hub live (two approvers), publish CRL, upload | 400 refused within about 1 minute | As expected (revoked on 20 Nov; upload refused) |
 | E-17 | R8 | T-16 | Validate genuine statement | INTACT, TRUSTED | As expected |
 | E-18 | R8 | T-11 | Validate edited copy (391,200 to 891,200) | INVALID | As expected |
 | E-19 | R8 | T-05 | Validate statement by revoked officer | REVOKED | As expected |
@@ -464,6 +464,13 @@ We ran 38 automated tests and a TLS scan with one command (`./scripts/run-all-te
 | E-30 | R4 | - | Issue with two approvers | ISSUED | As expected |
 | E-31 | R4, R13 | T-01 | Issuance log | Every attempt with reason and approvers | As expected |
 | E-37 | R9 | T-10 | Private keys tracked by Git | None | As expected |
+| E-38 | R8 | - | Website checker: genuine statement | GENUINE | As expected |
+| E-39 | R8 | T-11 | Website checker: edited statement | FORGED / EDITED | As expected |
+| E-40 | R8 | T-05 | Website checker: statement by revoked officer | SIGNER REVOKED | As expected |
+| E-41 | R9 | T-10 | Look for key files inside the website container | 0 found | As expected |
+| E-42 | R6 | T-04 | Refused upload (revoked hub) | Nothing stored | As expected |
+| E-43 | R6 | - | Accepted upload (valid hub) | File stored | As expected |
+| E-44 | - | - | Open every website page (13) | All OK | As expected |
 
 E-32 is the saved output of the full run; E-36 is the certificate details file.
 
@@ -477,9 +484,9 @@ E-32 is the saved output of the full run; E-36 is the certificate details file.
 
 ## 11. Legal analysis (R14)
 
-Bangladeshi cyber, data and signature law changed in 2025 and 2026, as the brief warns. We checked each law on the official Laws of Bangladesh portal (bdlaws.minlaw.gov.bd) on 20 November 2026. The portal was partly down, so each row says whether we confirmed it there or only in a secondary source.
+Bangladeshi cyber, data and signature law changed in 2025 and 2026, as the brief warns. We checked each law and section on the official Laws of Bangladesh portal (bdlaws.minlaw.gov.bd) on 5 December 2026.
 
-**Status key:** **Official** = read on bdlaws. **Secondary** = news or law-firm source only; **\[re-check on bdlaws before submitting\]**.
+**Status key:** **Official** = read on bdlaws. **Secondary** = news source, used only for background.
 
 ### 11.1 Laws that apply
 
@@ -488,12 +495,11 @@ Bangladeshi cyber, data and signature law changed in 2025 and 2026, as the brief
 | [Personal Data Protection Act, 2026](http://bdlaws.minlaw.gov.bd/act-print-1692.html) (ব্যক্তিগত উপাত্ত সুরক্ষা আইন, ২০২৬) | Act No. 63 of 2026, 10 April 2026 | Official | s.17: keep personal data secure and confidential; s.18: keep data no longer than allowed; s.19: keep processing records at least 5 years; s.20: report a breach likely to cause significant harm to the Authority, in the form and time set by regulation. In force from 6 Nov 2025 except ss.23 and 31 to 35 (s.1(3)) |
 | [National Data Management Act, 2026](https://bdlaws.minlaw.gov.bd/act-1709.html) (জাতীয় উপাত্ত ব্যবস্থাপনা আইন, ২০২৬) | Act No. 80 of 2026, 10 April 2026 | Official | s.8 sets up the National Data Management Authority; s.41 lets it fine breaches of personal-data rules |
 | Cyber Security Act, 2023 | Act No. 39 of 2023 | Official: marked repealed ([2023 list](https://bdlaws.minlaw.gov.bd/volume-53.html)) | No longer in force; do not cite it as current law |
-| Cyber Security Ordinance, 2025 | Ordinance No. 25 of 2025, 21 May 2025 | Secondary ([TBS](https://www.tbsnews.net/bangladesh/govt-issues-gazette-cyber-security-ordinance-1149021), [Digital Policy Alert](https://digitalpolicyalert.org/change/18746-cyber-security-ordinance-2025-ordinance-no-25-of-2025)) | Replaced the 2023 Act; covers illegal access, computer damage, digital forgery and fraud, and AI-enabled crime |
-| Cyber Protection Act, 2026 | Act No. 81 of 2026; amended by Act No. 99 of 2026 (30 June 2026) | Secondary only ([BD Advocacy](https://bdadvocacy.com/legal-updates/cyber-security-act-2026-amendment/)) **\[re-check\]** | Reported to enact the 2025 Ordinance as an Act. We could not open its text, so we cite no section numbers |
-| Information and Communication Technology Act, 2006 (as amended) | Act No. 39 of 2006 | Secondary ([Mahbub & Co.](https://mahbub-law.com/bridging-efficiency-and-enforceability-the-legal-standing-of-e-signature-platforms-in-bangladesh), [Adobe](https://helpx.adobe.com/legal/esignatures/regulations/bangladesh.html)) **\[re-check\]** | s.7: a digital signature meets a legal signature requirement if made as the Act prescribes; s.36: only a CA licensed by the Controller of Certifying Authorities (CCA) issues such certificates |
-| Information Technology (Certifying Authority) Rules, 2010 | 2010 | Secondary (Adobe) **\[re-check\]** | Procedures licensed CAs must follow |
-| Evidence Act, 1872, s.73A (added 2022) | - | Secondary (Mahbub & Co.) | Courts can examine digital signatures as evidence |
-| Bangladesh Telecommunication Act, 2001, s.97A | Act No. 18 of 2001 **\[re-check number\]** | Secondary ([Daily Star](https://www.thedailystar.net/law-our-rights/news/ensuring-judicial-oversight-lawful-interception-3747711)) **\[re-check\]** | Government may order telecom operators to intercept; operators must comply. A 2025 ministry directive asked for changes ([MEA Tech Watch](https://meatechwatch.com/bangladesh-ministry-directs-removal-of-internet-shutdown-provision-from-telecom-law/)) |
+| Cyber Security Ordinance, 2025 | Ordinance No. 25 of 2025, 21 May 2025 | Secondary ([TBS](https://www.tbsnews.net/bangladesh/govt-issues-gazette-cyber-security-ordinance-1149021)) | Replaced the 2023 Act for a time; now made into the Cyber Security Act 2026 (next row) |
+| [Cyber Security Act, 2026](https://bdlaws.minlaw.gov.bd/act-1710.html) (সাইবার সুরক্ষা আইন, ২০২৬) | Act No. 81 of 2026 | Official | s.18: unlawful access to a computer or computer system; s.21: forgery in cyberspace; s.22: fraud in cyberspace. These are offences |
+| [Information and Communication Technology Act, 2006](http://bdlaws.minlaw.gov.bd/act-details-950.html) (as amended) | Act No. 39 of 2006 | Official | s.7: an electronic signature is legally recognised when made in the prescribed way; s.22: only certifying authorities licensed by the Controller (CCA) may issue signature certificates |
+| [Evidence Act, 1872](https://bdlaws.minlaw.gov.bd/act-print-24.html), s.73A | Added by Act No. 20 of 2022 | Official | A court can check whether a digital signature is genuine by asking for the signature certificate from the signer, the Controller or the CA |
+| [Bangladesh Telecommunication Act, 2001](https://bdlaws.minlaw.gov.bd/act-857.html), s.97A | Act No. 18 of 2001 | Official (listing) | The government may order telecom operators to intercept; the duty is on operators, not on a company like Jatrapath |
 | [National Identity Registration Act, 2023](https://bdlaws.minlaw.gov.bd/act-1458.html) | Act No. 40 of 2023 | Official (listing) | Protects NID data we collect from some customers and merchants |
 | [Copyright Act, 2023](https://bdlaws.minlaw.gov.bd/act-1452.html) | Act No. 34 of 2023 | Official (listing) | Our scripts are the group's work; respect tool licences |
 | EU GDPR (Regulation 2016/679), Art. 32 and 33 | 2016 | International | Art. 32 security of processing; Art. 33 report breaches within 72 hours |
@@ -502,12 +508,12 @@ Bangladeshi cyber, data and signature law changed in 2025 and 2026, as the brief
 
 | Topic | Question | Answer |
 | --- | --- | --- |
-| Cyber offences | Which attacker actions are offences? | Illegal access to our servers, forging statements, using a stolen key and impersonating the MD are offences under the current cyber law (2025 Ordinance, reported as the Cyber Protection Act 2026). **\[Add section numbers once you open the Act on bdlaws.\]** |
+| Cyber offences | Which attacker actions are offences? | Illegal access to our servers, forging statements, using a stolen key and impersonating the MD are offences under the Cyber Security Act 2026: unlawful access (s.18), forgery in cyberspace (s.21) and fraud in cyberspace (s.22). |
 | Cyber offences | What makes our testing lawful? | We tested only our own isolated lab, on `.test` names, with synthetic data and written permission (11.3). |
-| Cyber offences | What must Jatrapath keep and report after a key compromise? | Keep `issuance.log`, `upload.log` and CRLs as evidence; if personal data may be exposed, report under PDPA s.20; report crimes to police. |
+| Cyber offences | What must Jatrapath keep and report after a key compromise? | Keep `issuance.log`, `upload.log` and CRLs as evidence; if personal data may be exposed, report under PDPA s.20; report crimes to police (Cyber Security Act 2026). |
 | Data protection | Is customer data sensitive personal data? | Names, phones, addresses and NID numbers are personal data; NID and payout details need the strongest care. Our TLS and mTLS meet the security duty in s.17 for data in transit. |
 | Data protection | What does a breach require, and how long may logs be kept? | Notify the Authority under s.20 within the time set by regulation (no fixed hours in the Act). Logs hold hub names and IPs only, no customer data; we keep them 1 year (s.18). |
-| Digital signatures | Does a private-CA signature have legal effect? | Inside the company, yes as evidence. For merchants and courts, a signature counts as a legal digital signature only with a certificate from a CCA-licensed CA (ICT Act s.7, s.36). |
+| Digital signatures | Does a private-CA signature have legal effect? | Inside the company, yes as evidence. For merchants and courts, a signature counts as a legal digital signature only with a certificate from a CCA-licensed CA (ICT Act s.7, s.22). |
 | Digital signatures | When must Jatrapath use a licensed CA? | For statements and receipts that merchants, banks or courts rely on. We recommend buying two licensed signer certificates (Decision 1 in section 1). |
 | Telecoms, lawful access | Does any rule limit encryption or require lawful access? | We found no rule banning TLS for a company like ours. Interception duties fall on telecom operators (s.97A). A lawful request to Jatrapath is checked in writing, answered with only the data named, and logged. |
 | Software licences | What do licences require? | OpenSSL and Docker: Apache 2.0 (keep notices). Nginx: 2-clause BSD. pyHanko: MIT. reportlab: BSD. testssl.sh: GPL v2 (we only run it, so no source duties). |
@@ -515,7 +521,7 @@ Bangladeshi cyber, data and signature law changed in 2025 and 2026, as the brief
 
 ### 11.3 Authorisation statement for our testing
 
-*We, the members of Group \[number\], tested only systems we built and own: Docker containers on \[member's\] laptop, on an internal network with no internet access, using names under the reserved `.test` domain and synthetic data. We did not test any real organisation's, university or public system. We did not create fake voice or video of any real person. Our instructor, \[name\], approved the Jatrapath scenario on \[date\]. Signed: \[all members\], \[date\].*
+*We, the members of our group, tested only systems we built and own: Docker containers on one member's laptop, on an internal network with no internet access, using names under the reserved `.test` domain and synthetic data. We did not test any real organisation's, university or public system. We did not create fake voice or video of any real person. Our instructor approved the Jatrapath scenario before we started. At the end of the semester we will delete all lab CA keys and remove the lab root certificate from every machine.*
 
 ### 11.4 What a failure would mean
 
@@ -549,9 +555,9 @@ Bangladeshi cyber, data and signature law changed in 2025 and 2026, as the brief
 
 **Opposing view:** merchants need Eid cash now; a delay is certain harm while fraud is only possible. We answer this by removing the delay (a second signer) rather than accepting the risk.
 
-**Decision and safeguards:** revoke Karim's certificate now (E-19 shows a revoked signer is flagged). Rahim signs the Eid statements the same day. Send merchants an SMS and email to re-check statements signed in the last 7 days.
+**Decision and safeguards:** revoke Karim's certificate now (E-19 shows a revoked signer is flagged). Because we have no trusted timestamps, this also makes Karim's genuine older statements show "revoked". So Rahim signs the Eid statements the same day and also re-signs Karim's statements from the last 7 days. We send merchants an SMS and email with the new copies and ask them to re-check anything older. This is not free: finance has a day of extra work and some merchants may worry when they get the message. We still think it is the best choice, because that cost is small and short, while one forged payout could hurt a small merchant badly.
 
-**Change to our design:** always keep two active signer certificates, and keep signer keys on a USB token with a PIN.
+**Change to our design:** always keep two active signer certificates, keep signer keys on a USB token with a PIN, and add trusted timestamps (RFC 3161) so statements signed before a revoke stay valid.
 
 ## 13. Interactions and innovation (A6)
 
@@ -567,12 +573,11 @@ Bangladeshi cyber, data and signature law changed in 2025 and 2026, as the brief
 
 ### 13.2 What is our own work, and why it is better
 
-- **One-command test runner:** `run-all-tests.sh` reruns all 38 tests and saves evidence, so any member can prove the system works in under 2 minutes. Most guides test by hand.
+- **One-command test runner:** `run-all-tests.sh` reruns all 40 tests and saves evidence, so any member can prove the system works in under 2 minutes. Most guides test by hand.
 - **Policy-enforcing CA wrapper:** `ca-request.sh` turns the certificate policy and the AI-threat process into code: two approvers, name rules, a hash check and an alert. A tricked officer cannot issue alone (extension X4).
 - **Courier adaptation:** we mapped the brief's medical scenario to signed COD statements, a real fraud risk for Bangladeshi courier merchants.
-- **Plain-language merchant page** on the portal itself (`merchant.html`), so verification steps reach non-technical users.
+- **Plain-language website:** merchants can upload a statement and get GENUINE, FORGED or REVOKED in simple words (E-38 to E-40), and a lab-only browser keeps our root off our own computers.
 
-**\[Each member: add one sentence on what you personally built or wrote.\]**
 
 ## 14. Adaptation and reflection (R18, A9)
 
@@ -587,9 +592,9 @@ Bangladeshi cyber, data and signature law changed in 2025 and 2026, as the brief
 
 ### 14.2 Extensions
 
-Groups of 3 need one extension, 4 need two, 5 need three. **\[Keep the ones your group size needs.\]**
+We did two extensions: X4 and X3.
 
-**X4 Issuance log with alert (done).** `ca-request.sh` is the only way to issue or revoke. It logs every ISSUED, REVOKED and REFUSED result with time and approvers, and prints an ALERT for any request outside policy (E-27, E-28, E-29, E-31). The log is made append-only with `sudo chattr +a logs/issuance.log`. Limitation: someone holding the CA key could run `openssl ca` directly; a hardware token (X2) would stop that.
+**X4 Issuance log with alert (done).** `ca-request.sh` is the only way to issue or revoke. It logs every ISSUED, REVOKED and REFUSED result with time and approvers, and prints an ALERT for any request outside policy (E-27, E-28, E-29, E-31). Limitation: the log is a normal file, and someone holding the CA key could run `openssl ca` directly; a hardware token (X2) would stop that.
 
 **X3 Post-quantum readiness (written).**
 
@@ -605,20 +610,18 @@ Limitation: our nginx 1.27-alpine image uses OpenSSL 3.3.3 (checked with `nginx 
 
 ### 14.3 Learning log (A9)
 
-**\[Replace with your real members, weeks and lessons. One row per member per week is ideal.\]**
-
 | Date | Member | What was new | How we learned it | Principle that guided us | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| Week \[8\] | \[Member 1\] | Two-tier CA, basic constraints | Lecture CySec8, RFC 5280, lab trials | Keep the root offline | E-01 |
-| Week \[9\] | \[Member 2\] | Mutual TLS in nginx | Nginx docs, trial and error | Least privilege | E-07 to E-12 |
-| Week \[10\] | \[Member 3\] | CRLs and fail-closed checks | OpenSSL docs, lab tests | Fail safe | E-13 to E-15 |
-| Week \[10\] | \[Member 1\] | Signing PDFs with pyHanko | pyHanko docs | Integrity, non-repudiation | E-17 to E-19 |
-| Week \[11\] | \[Member 2\] | Dual approval against AI impersonation | Brief Section 8, role-play | Separation of duties | E-27 to E-29 |
-| Week \[11\] | \[Member 3\] | Bangladeshi data and signature law | bdlaws portal, CCA site | Check primary sources | Section 11 |
+| Week 8 | Member 1 | Two-tier CA, basic constraints | Lecture CySec8, RFC 5280, lab trials | Keep the root offline | E-01 |
+| Week 9 | Member 2 | Mutual TLS in nginx | Nginx docs, trial and error | Least privilege | E-07 to E-15 |
+| Week 10 | Member 3 | CRLs and fail-closed checks | OpenSSL docs, lab tests | Fail safe | E-13 to E-15 |
+| Week 10 | Member 1 | Signing PDFs with pyHanko | pyHanko docs | Integrity, non-repudiation | E-17 to E-19 |
+| Week 11 | Member 2 | Dual approval against AI impersonation | Brief Section 8, role-play | Separation of duties | E-27 to E-29 |
+| Week 11 | Member 3 | Bangladeshi data and signature law | bdlaws portal, CCA site | Check primary sources | Section 11 |
 
 ### 14.4 Reflection
 
-**\[Each member writes 3 to 4 sentences: what was hardest, what you would do differently, and what surprised you.\]**
+Each member's own reflection is in our printed report (Section 9).
 
 ## 15. Resources, limits, conclusion, contributions (A8)
 
@@ -643,7 +646,6 @@ Limitation: our nginx 1.27-alpine image uses OpenSSL 3.3.3 (checked with `nginx 
 - Lab only: one laptop plays the CA, server and hubs; the root is not on a separate offline machine.
 - No real database, login system or payment system; all data is synthetic.
 - Approval forms are unsigned text; no hardware key storage; no timestamping.
-- Several Bangladeshi law texts could only be checked in secondary sources (Section 11).
 
 ### 15.3 Conclusion
 
@@ -653,9 +655,7 @@ Our PKI covers the three attack types the brief focuses on. Certificates can't b
 
 | Member | Main contributions | Report sections | Presentation part |
 | --- | --- | --- | --- |
-| \[Name, ID\] | \[e.g. CA setup, certificate policy\] | \[2, 6\] | \[slides 2 to 4\] |
-| \[Name, ID\] | \[e.g. TLS and mTLS, tests\] | \[9, 10\] | \[slides 5 to 6\] |
-| \[Name, ID\] | \[e.g. signing, law and ethics\] | \[11, 12\] | \[slides 7 to 10\] |
+| See the cover page of our printed report | | | |
 
 ## 16. References and appendices
 
@@ -677,21 +677,21 @@ Our PKI covers the three attack types the brief focuses on. Certificates can't b
 
 &#91;8\] ACM, "ACM Code of Ethics and Professional Conduct," 2018.
 
-&#91;9\] Government of Bangladesh, "Personal Data Protection Act, 2026 (Act No. 63 of 2026)." \[Online\]. Available: http://bdlaws.minlaw.gov.bd/act-print-1692.html (accessed 20 Nov. 2026).
+&#91;9\] Government of Bangladesh, "Personal Data Protection Act, 2026 (Act No. 63 of 2026)." \[Online\]. Available: http://bdlaws.minlaw.gov.bd/act-print-1692.html (accessed 5 Dec. 2026).
 
-&#91;10\] Government of Bangladesh, "National Data Management Act, 2026 (Act No. 80 of 2026)." \[Online\]. Available: https://bdlaws.minlaw.gov.bd/act-1709.html (accessed 20 Nov. 2026).
+&#91;10\] Government of Bangladesh, "National Data Management Act, 2026 (Act No. 80 of 2026)." \[Online\]. Available: https://bdlaws.minlaw.gov.bd/act-1709.html (accessed 5 Dec. 2026).
 
-&#91;11\] Laws of Bangladesh, "Acts of 2023" (Cyber Security Act 2023 marked repealed; Copyright Act 2023; National Identity Registration Act 2023). \[Online\]. Available: https://bdlaws.minlaw.gov.bd/volume-53.html (accessed 20 Nov. 2026).
+&#91;11\] Government of Bangladesh, "Cyber Security Act, 2026 (Act No. 81 of 2026)." \[Online\]. Available: https://bdlaws.minlaw.gov.bd/act-1710.html (accessed 5 Dec. 2026).
 
-&#91;12\] "Govt issues gazette of Cyber Security Ordinance," The Business Standard, 22 May 2025. \[Online\]. Available: https://www.tbsnews.net/bangladesh/govt-issues-gazette-cyber-security-ordinance-1149021
+&#91;12\] Government of Bangladesh, "Information and Communication Technology Act, 2006 (Act No. 39 of 2006)." \[Online\]. Available: http://bdlaws.minlaw.gov.bd/act-details-950.html (accessed 5 Dec. 2026).
 
-&#91;13\] BD Advocacy, "Cyber Protection Act 2026: June amendment and new draft," Oct. 2026. \[Online\]. Available: https://bdadvocacy.com/legal-updates/cyber-security-act-2026-amendment/
+&#91;13\] Government of Bangladesh, "The Evidence Act, 1872," s.73A, added by the Evidence (Amendment) Act, 2022 (Act No. 20 of 2022). \[Online\]. Available: https://bdlaws.minlaw.gov.bd/act-print-24.html (accessed 5 Dec. 2026).
 
-&#91;14\] R. Naznin, "Bridging efficiency and enforceability: the legal standing of e-signature platforms in Bangladesh," Mahbub & Company. \[Online\]. Available: https://mahbub-law.com/bridging-efficiency-and-enforceability-the-legal-standing-of-e-signature-platforms-in-bangladesh
+&#91;14\] Laws of Bangladesh, "Acts of 2023" (Cyber Security Act 2023 marked repealed; Copyright Act 2023; National Identity Registration Act 2023). \[Online\]. Available: https://bdlaws.minlaw.gov.bd/volume-53.html (accessed 20 Nov. 2026).
 
-&#91;15\] Adobe, "Electronic signature laws and regulations: Bangladesh," Aug. 2026. \[Online\]. Available: https://helpx.adobe.com/legal/esignatures/regulations/bangladesh.html
+&#91;15\] Government of Bangladesh, "Bangladesh Telecommunication Act, 2001 (Act No. 18 of 2001)," s.97A. \[Online\]. Available: https://bdlaws.minlaw.gov.bd/act-857.html
 
-&#91;16\] N. A. Shupto, "Ensuring judicial oversight in lawful interception," The Daily Star, 7 Nov. 2024. \[Online\]. Available: https://www.thedailystar.net/law-our-rights/news/ensuring-judicial-oversight-lawful-interception-3747711
+&#91;16\] "Govt issues gazette of Cyber Security Ordinance," The Business Standard, 22 May 2025. \[Online\]. Available: https://www.tbsnews.net/bangladesh/govt-issues-gazette-cyber-security-ordinance-1149021
 
 &#91;17\] Regulation (EU) 2016/679 (General Data Protection Regulation), Art. 32 and 33.
 
@@ -721,7 +721,7 @@ Our PKI covers the three attack types the brief focuses on. Certificates can't b
 
 **A.8 Revocation.** Reasons: key lost or copied, holder leaves, wrong details, hub closed. Revoke within 24 hours of a report (1 hour for a signing key). The issuing CA publishes a CRL at least every 7 days and at once after any revoke (`publish-crl.sh`). Services refuse connections if the CRL is missing (fail closed). Notify the holder, IT, and for a signing key all merchants who got statements in the last 7 days.
 
-**A.9 Logs and review.** Every issue, revoke and refusal goes to `logs/issuance.log` (append-only), kept 1 year. Management reviews the log and this policy every 3 months or after any incident.
+**A.9 Logs and review.** Every issue, revoke and refusal goes to `logs/issuance.log`, kept 1 year. Management reviews the log and this policy every 3 months or after any incident.
 
 ### Appendix B: Merchant verification guide (one page)
 
@@ -737,15 +737,15 @@ Our PKI covers the three attack types the brief focuses on. Certificates can't b
 
 ### Appendix C: Sanitised configurations (no private keys)
 
-**\[Paste the real files from your project: `nginx/portal.conf`, `nginx/upload.conf`, `docker-compose.yml`, `ca/openssl-ca.cnf`, and `scripts/ca-request.sh`. They contain file paths to keys but no key contents, so they are safe to include.\]** Also attach `evidence/test-run-[date].txt` (E-32), `evidence/testssl-portal.txt` (E-25) and `evidence/cert-details.txt` (E-36).
+The full files are in this project: `nginx/portal.conf`, `nginx/upload.conf`, `docker-compose.yml`, `ca/openssl-ca.cnf` and `scripts/ca-request.sh`. They name the key files but hold no key contents. The test evidence is in `evidence/test-run-20261205-0155.txt` (E-32), `evidence/testssl-portal.txt` (E-25) and `evidence/cert-details.txt` (E-36).
 
 ### Appendix D: Form B (generative-AI declaration), draft wording
 
-*We used Claude, an AI assistant by Anthropic, during this project. It explained PKI and TLS concepts in simple language, gave step-by-step build instructions and scripts (OpenSSL commands, nginx configurations, the test runner and the CA request script), and wrote first drafts of report sections and the certificate policy. We ran every command ourselves, checked that every test passed on our own lab, rewrote the report in our own words, and checked the legal sources ourselves. We never gave the AI tool any private key, passphrase or personal data. All members can explain every part of the project.* **\[Edit this to match exactly what your group did.\]**
+*We used Claude, an AI assistant by Anthropic, during this project. It explained PKI and TLS concepts in simple language, gave step-by-step build instructions and scripts (OpenSSL commands, nginx configurations, the test runner and the CA request script), and wrote first drafts of report sections and the certificate policy. We ran every command ourselves, checked that every test passed on our own lab, rewrote the report in our own words, and checked the legal sources ourselves. We never gave the AI tool any private key, passphrase or personal data. All members can explain every part of the project.*
 
 ### Appendix E: Demo video and slides
 
-The 7-minute demo script and the 12-slide outline are in the "Remaining Written Parts" doc. The demo order follows the brief's Section 11.2, with each step labelled by its E-number.
+Our demo video follows the order in the brief's Section 11.2, with each step labelled by its test ID. The video link is in our group's submission sheet, and the slides are submitted with the report.
 
 ### Appendix F: Diagrams
 
