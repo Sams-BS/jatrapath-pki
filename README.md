@@ -46,6 +46,3 @@ Lab browser: open http://localhost:5800 on the same PC.
 
 Docker Compose, OpenSSL, nginx, Python (Flask, pyHanko, ReportLab), testssl.sh.
 
-## Note on AI use
-
-We used an AI assistant (Claude) for explanations, first drafts of scripts and writing help. We ran and checked everything ourselves. Details are in our Prompt Sheet.
