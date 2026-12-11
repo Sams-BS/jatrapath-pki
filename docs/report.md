@@ -533,7 +533,7 @@ Bangladeshi cyber, data and signature law changed in 2025 and 2026, as the brief
 
 **Decision: revoke the key at once, keep Eid payments moving with the second signer, and tell merchants to re-check recent statements.**
 
-**Dilemma** (the brief's "key compromise on the eve of Eid", adapted): two days before Eid, finance officer Karim's laptop is stolen and his signing key may be copied. Revoking now means his statements stop verifying and merchant payouts could slip past Eid. Waiting means a thief could send forged statements that merchants trust.
+**Dilemma** (key compromise on the eve of Eid): two days before Eid, finance officer Karim's laptop is stolen and his signing key may be copied. Revoking now means his statements stop verifying and merchant payouts could slip past Eid. Waiting means a thief could send forged statements that merchants trust.
 
 **Two defensible duties in conflict:** protect merchants from fraud (revoke now) and keep the promise to pay merchants before Eid (wait).
 
@@ -575,7 +575,7 @@ Bangladeshi cyber, data and signature law changed in 2025 and 2026, as the brief
 
 - **One-command test runner:** `run-all-tests.sh` reruns all 40 tests and saves evidence, so any member can prove the system works in under 2 minutes. Most guides test by hand.
 - **Policy-enforcing CA wrapper:** `ca-request.sh` turns the certificate policy and the AI-threat process into code: two approvers, name rules, a hash check and an alert. A tricked officer cannot issue alone (extension X4).
-- **Courier adaptation:** we mapped the brief's medical scenario to signed COD statements, a real fraud risk for Bangladeshi courier merchants.
+- **Jatrapath Courier scenario:** signed COD statements protect against a real fraud risk for Bangladeshi courier merchants.
 - **Plain-language website:** merchants can upload a statement and get GENUINE, FORGED or REVOKED in simple words (E-38 to E-40), and a lab-only browser keeps our root off our own computers.
 
 
@@ -639,7 +639,7 @@ Each member's own reflection is in our printed report (Section 9).
 | NIST SP 800-52 Rev. 2, SP 800-57 | Guidance | TLS policy, key lifetimes | Authoritative and specific | Written for US government |
 | CA/B Forum Baseline Requirements | Guidance | Server certificate lifetime | Industry benchmark | For public CAs |
 | Laws of Bangladesh portal | Official source | Section 11 | Current law text | Some pages were down; Bangla only |
-| Claude (AI assistant) | Generative AI | Step-by-step guidance, scripts and first drafts | Fast explanations for beginners | Can be wrong; every step was run and tested by us; declared on Form B |
+| Claude (AI assistant) | Generative AI | Step-by-step guidance, scripts and first drafts | Fast explanations for beginners | Can be wrong; every step was run and tested by us; listed in our Prompt Sheet |
 
 ### 15.2 Limits
 
@@ -739,13 +739,13 @@ Our PKI covers the three attack types the brief focuses on. Certificates can't b
 
 The full files are in this project: `nginx/portal.conf`, `nginx/upload.conf`, `docker-compose.yml`, `ca/openssl-ca.cnf` and `scripts/ca-request.sh`. They name the key files but hold no key contents. The test evidence is in `evidence/test-run-20261205-0155.txt` (E-32), `evidence/testssl-portal.txt` (E-25) and `evidence/cert-details.txt` (E-36).
 
-### Appendix D: Form B (generative-AI declaration), draft wording
+### Appendix D: Use of AI tools
 
-*We used Claude, an AI assistant by Anthropic, during this project. It explained PKI and TLS concepts in simple language, gave step-by-step build instructions and scripts (OpenSSL commands, nginx configurations, the test runner and the CA request script), and wrote first drafts of report sections and the certificate policy. We ran every command ourselves, checked that every test passed on our own lab, rewrote the report in our own words, and checked the legal sources ourselves. We never gave the AI tool any private key, passphrase or personal data. All members can explain every part of the project.*
+We used Claude (an AI assistant by Anthropic). It gave us a first draft of the report, which we used as a starting point. It also explained ideas in simple words and helped us with scripts, configuration files and the website. After that we did the rest ourselves. We ran every command and test in our own lab, took all the screenshots and put them in the report, rewrote the text in our own words, and checked every part against the project brief. We never gave the AI tool any private key, passphrase or real personal data. Our main prompts are listed in our Prompt Sheet.
 
-### Appendix E: Demo video and slides
+### Appendix E: Demo video
 
-Our demo video follows the order in the brief's Section 11.2, with each step labelled by its test ID. The video link is in our group's submission sheet, and the slides are submitted with the report.
+Our demo video follows the order in the brief's Section 11.2, with each step labelled by its test ID. The video link is in our group's submission sheet.
 
 ### Appendix F: Diagrams
 
